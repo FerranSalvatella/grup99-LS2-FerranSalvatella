@@ -19,6 +19,7 @@ How tickets are split between AI and team member: `ticket-workflow` skill and
 | — | Sprint review skill (`14db639`) | Review in PR #2 | Built from the course template |
 | PG-12 | Whole ticket: husky + commitlint setup, `commitlint.config.js`, docs (no prompt file: direct request in the session) | Try a bad and a good commit on their own computer; review in the PR | Configuration only, no logic to split |
 | PG-24 | Sprint 1 review slides filled from the course template with the real Jira and GitHub data (no prompt file: direct request in the session; the `sprint-review` skill) | Release v0.1 merged to `main` and tagged; demo and backup video | The slides follow a fixed template; the release and the demo are done by the Release Manager |
+| PG-32 | Release branch `release/v0.2` (records `main` as merged, because v0.1 was squash merged) and Sprint 2 review slides filled from the course template with the real Jira and GitHub data (no prompt file: direct request in the session; the `sprint-review` skill) | Release v0.2 merged to `main` and tagged; demo and backup video | The slides follow a fixed template; the release and the demo are done by the Release Manager |
 
 ## Features
 
