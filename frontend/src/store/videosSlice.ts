@@ -9,7 +9,8 @@ export const PAGE_SIZE = 12;
 export interface VideoSummary {
   id: number;
   title: string;
-  thumbnailUrl: string;
+  // null for uploaded videos without thumbnail (the card shows a default image)
+  thumbnailUrl: string | null;
   duration: number;
 }
 

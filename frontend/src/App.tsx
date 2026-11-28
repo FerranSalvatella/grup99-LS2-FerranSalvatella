@@ -4,9 +4,11 @@ import { Route, Routes } from 'react-router-dom';
 import NavBar from './components/NavBar';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
+import RequireAuth from './components/RequireAuth';
 import NotFoundPage from './pages/NotFoundPage';
 import ProfilePage from './pages/ProfilePage';
 import RegisterPage from './pages/RegisterPage';
+import UploadPage from './pages/UploadPage';
 import VideoPage from './pages/VideoPage';
 import { fetchCurrentUser } from './store/authSlice';
 import { useAppDispatch } from './store/hooks';
@@ -27,6 +29,14 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/users/:username" element={<ProfilePage />} />
+        <Route
+          path="/upload"
+          element={
+            <RequireAuth>
+              <UploadPage />
+            </RequireAuth>
+          }
+        />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </div>
