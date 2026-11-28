@@ -16,6 +16,7 @@ function NavBar() {
       <Link to="/">Home</Link>
       {user === null && <Link to="/login">Log in</Link>}
       {user === null && <Link to="/register">Register</Link>}
+      {user !== null && <Link to="/upload">Upload</Link>}
       {user !== null && <Link to={'/users/' + user.username}>{user.username}</Link>}
       {user !== null && <button onClick={handleLogOutClick}>Log out</button>}
     </nav>
