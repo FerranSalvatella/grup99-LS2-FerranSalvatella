@@ -41,6 +41,8 @@ public class SecurityConfig {
             rules.requestMatchers(HttpMethod.GET, "/api/videos", "/api/videos/**").permitAll();
             rules.requestMatchers("/api/auth/me").authenticated();
             rules.requestMatchers("/api/auth/**").permitAll();
+            rules.requestMatchers("/api/users/me/**").authenticated();
+            rules.requestMatchers(HttpMethod.GET, "/api/users/**").permitAll();
             rules.requestMatchers("/api/**").authenticated();
             rules.anyRequest().permitAll();
         });

@@ -102,3 +102,6 @@ Navigation with `react-router-dom`.
 | Session cookie from the frontend    | axios calls with `withCredentials: true`; CORS of `/api/**` allows credentials | The frontend (port 5173) and the API (port 8080) are different origins (PG-28) |
 | Private pages in the frontend       | A `RequireAuth` component wraps the route of each private page; without session it sends to `/login` and, after the login, back to the wanted page | One reusable rule; upload and analytics use it when they are built (PG-29) |
 | Session after reloading the page    | When the app starts it asks `GET /api/auth/me`; private pages wait for that answer | The Redux store is empty after F5 but the session cookie is still valid (PG-29) |
+| Avatar                              | A link to an image (`avatarUrl` text), no file upload            | Simple JSON update, no file storage (PG-30)            |
+| Public profile                      | Username, description and avatar; never the email               | The email is private (PG-30)                           |
+| Change a profile                    | Only its owner: 401 without login, 403 for another user, 400 if the description (> 1000) or the avatar URL (> 255) is too long | Same limits as the database columns (PG-30) |
