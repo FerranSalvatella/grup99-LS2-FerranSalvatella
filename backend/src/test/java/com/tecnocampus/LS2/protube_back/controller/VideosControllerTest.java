@@ -33,9 +33,20 @@ class VideosControllerTest {
         VideoResponse video = new VideoResponse(1L, "Relaxing piano music", "/media/1.webp", 65.0);
         when(videoService.getVideos(0, 12)).thenReturn(List.of(video));
 
-        ResponseEntity<List<VideoResponse>> response = videosController.getVideos(0, 12);
+        ResponseEntity<List<VideoResponse>> response = videosController.getVideos(0, 12, null);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals(List.of(video), response.getBody());
+    }
+
+    @Test
+    void shouldSearchWhenThereIsASearchText() {
+        VideoResponse piano = new VideoResponse(1L, "Relaxing piano music", "/media/1.webp", 65.0);
+        when(videoService.searchVideos("piano", 0, 12)).thenReturn(List.of(piano));
+
+        ResponseEntity<List<VideoResponse>> response = videosController.getVideos(0, 12, "piano");
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(List.of(piano), response.getBody());
     }
 }

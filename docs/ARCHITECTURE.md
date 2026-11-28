@@ -45,7 +45,7 @@ The `.mp4` and `.webp` files stay in the store folder and are served under `/med
 |---------------|----------------------------------------|---------------------------------------------|
 | GET           | `/api/videos?page=0&size=12`           | Paginated list                              |
 | GET           | `/api/videos/{id}`                     | Detail (adds one view)                      |
-| GET           | `/api/videos/search?q=...`             | Search in title, description and tags       |
+| GET           | `/api/videos?search=...`               | Search in title, description and tags       |
 | POST          | `/api/videos`                          | Upload (multipart: file + data)             |
 | PUT           | `/api/videos/{id}`                     | Edit metadata (only the owner)              |
 | GET / POST    | `/api/videos/{id}/comments`            | List / add comments                         |
@@ -108,3 +108,4 @@ Navigation with `react-router-dom`.
 | Owner of an uploaded video          | The username of the uploader is saved in `authorName` (no owner relation for now); "only the owner" checks compare it with the logged username | No change to the data model or to the videoGrabber loader (PG-33) |
 | Upload a video                      | `POST /api/videos` (multipart: file, title, description), login needed; only MP4, max 100 MB; title and description required; saved in the store folder with a new unique name | Every browser plays MP4; same rules as the database columns (PG-33) |
 | Uploaded video without thumbnail    | The API gives `thumbnailUrl: null` and the frontend shows a default image; duration, width and height are 0 (not read from the file) | Reading them needs ffmpeg on the server (PG-33) |
+| Search                              | `GET /api/videos?search=...`: the whole text (as it is, any upper or lower case) inside the title, the description or a tag; results in order of id, with the same pages as the list; empty search = all videos | The professor's MVP asks for tags too; one simple query (PG-35) |
