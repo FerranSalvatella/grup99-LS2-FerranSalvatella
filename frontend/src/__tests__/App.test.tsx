@@ -132,4 +132,25 @@ describe('App routes', () => {
 
     expect(await within(screen.getByRole('navigation')).findByText('anna')).toBeInTheDocument();
   });
+
+  // ----- PG-34: the upload page is private -----
+
+  it('sends a visitor from /upload to the login page', async () => {
+    renderAppAt('/upload');
+
+    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument();
+  });
+
+  it('shows the upload page at /upload to a logged user', async () => {
+    mockedGet.mockImplementation((url: string) => {
+      if (url === 'other/auth/me') {
+        return Promise.resolve({ data: { id: 1, username: 'anna', email: 'anna@example.com' } });
+      }
+      return Promise.resolve({ data: [] });
+    });
+
+    renderAppAt('/upload');
+
+    expect(await screen.findByRole('heading', { name: 'Upload a video' })).toBeInTheDocument();
+  });
 });

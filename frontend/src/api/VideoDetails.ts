@@ -6,6 +6,7 @@ export interface VideoDetails {
   author: string;
   tags: string[];
   videoUrl: string;
-  thumbnailUrl: string;
+  // null for uploaded videos without thumbnail
+  thumbnailUrl: string | null;
   duration: number;
 }
