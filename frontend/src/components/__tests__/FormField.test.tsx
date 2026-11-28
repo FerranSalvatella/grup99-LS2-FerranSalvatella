@@ -37,4 +37,14 @@ describe('FormField', () => {
     expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByLabelText('Email')).toHaveAccessibleDescription('Enter a valid email');
   });
+
+  it('shows a textarea for long texts', async () => {
+    const onChange = jest.fn();
+    render(<FormField label="Description" type="textarea" value="" onChange={onChange} />);
+
+    await userEvent.type(screen.getByLabelText('Description'), 'a');
+
+    expect(screen.getByLabelText('Description').tagName).toBe('TEXTAREA');
+    expect(onChange).toHaveBeenCalledWith('a');
+  });
 });

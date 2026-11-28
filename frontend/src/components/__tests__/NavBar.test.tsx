@@ -71,6 +71,12 @@ describe('NavBar', () => {
     expect(screen.queryByRole('link', { name: 'Register' })).not.toBeInTheDocument();
   });
 
+  it('shows the name of the logged user as a link to its profile', async () => {
+    renderNavBar(await createStoreWithAnnaLoggedIn());
+
+    expect(screen.getByRole('link', { name: 'anna' })).toHaveAttribute('href', '/users/anna');
+  });
+
   it('logs out when the log out button is clicked', async () => {
     renderNavBar(await createStoreWithAnnaLoggedIn());
     mockedPost.mockResolvedValue({ data: null });
