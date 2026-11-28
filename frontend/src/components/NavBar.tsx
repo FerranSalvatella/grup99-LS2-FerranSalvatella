@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { logOut } from '../store/authSlice';
+import SearchBar from './SearchBar';
 
 function NavBar() {
   const dispatch = useAppDispatch();
@@ -14,6 +15,7 @@ function NavBar() {
     <nav aria-label="Main navigation">
       <span>ProTube</span>
       <Link to="/">Home</Link>
+      <SearchBar />
       {user === null && <Link to="/login">Log in</Link>}
       {user === null && <Link to="/register">Register</Link>}
       {user !== null && <Link to="/upload">Upload</Link>}
