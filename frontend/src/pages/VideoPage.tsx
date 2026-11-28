@@ -61,22 +61,22 @@ function VideoPage() {
   } else if (video !== null) {
     content = (
       <>
-      <div className="row g-4">
-        <div className="col-12 col-lg-8">
-          <VideoPlayer title={video.title} videoUrl={video.videoUrl} thumbnailUrl={video.thumbnailUrl} />
+        <div className="row g-4">
+          <div className="col-12 col-lg-8">
+            <VideoPlayer title={video.title} videoUrl={video.videoUrl} thumbnailUrl={video.thumbnailUrl} />
+          </div>
+          <section className="col-12 col-lg-4">
+            <h1>{video.title}</h1>
+            <p>By {video.author}</p>
+            <p>{video.description}</p>
+            <ul>
+              {video.tags.map((tag) => (
+                <li key={tag}>{tag}</li>
+              ))}
+            </ul>
+          </section>
         </div>
-        <section className="col-12 col-lg-4">
-          <h1>{video.title}</h1>
-          <p>By {video.author}</p>
-          <p>{video.description}</p>
-          <ul>
-            {video.tags.map((tag) => (
-              <li key={tag}>{tag}</li>
-            ))}
-          </ul>
-        </section>
-      </div>
-      <CommentsSection videoId={String(video.id)} />
+        <CommentsSection videoId={String(video.id)} />
       </>
     );
   } else {
