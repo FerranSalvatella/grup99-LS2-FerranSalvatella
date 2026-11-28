@@ -20,6 +20,7 @@ How tickets are split between AI and team member: `ticket-workflow` skill and
 | PG-12 | Whole ticket: husky + commitlint setup, `commitlint.config.js`, docs (no prompt file: direct request in the session) | Try a bad and a good commit on their own computer; review in the PR | Configuration only, no logic to split |
 | PG-24 | Sprint 1 review slides filled from the course template with the real Jira and GitHub data (no prompt file: direct request in the session; the `sprint-review` skill) | Release v0.1 merged to `main` and tagged; demo and backup video | The slides follow a fixed template; the release and the demo are done by the Release Manager |
 | PG-32 | Release branch `release/v0.2` (records `main` as merged, because v0.1 was squash merged) and Sprint 2 review slides filled from the course template with the real Jira and GitHub data (no prompt file: direct request in the session; the `sprint-review` skill) | Release v0.2 merged to `main` and tagged; demo and backup video | The slides follow a fixed template; the release and the demo are done by the Release Manager |
+| PG-40 | Checked that the coverage limits were already in `pom.xml` (JaCoCo `check`) and `jest.config.ts`, Jira comment with the evidence and the CI plan row in `docs/WORKFLOW.md` (no prompt file: direct request in the session) | Product Owner decision: keep the stricter limits and close the ticket without code changes | Nothing to build: the work was to verify and document |
 
 ## Features
 

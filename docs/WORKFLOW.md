@@ -105,7 +105,7 @@ How we move forward in the project, step by step.
 |--------|--------|------------------------------------------------|
 | 0      | PG-17  | Current pipeline green and required on `main`  |
 | 1      | PG-12  | Commit messages checked (husky + commitlint) ✅ |
-| 3      | PG-40  | Fail if coverage < 50% (backend + frontend)    |
+| 3      | PG-40  | Fail if coverage < 50% (backend + frontend) ✅ (already in `pom.xml` and `jest.config.ts`, with 75% limits) |
 | 3      | PG-39  | First E2E test running in CI                   |
 | 4      | PG-48  | E2E tests for the main user flows              |
 | 4      | PG-47  | Full app with `docker compose up`              |
