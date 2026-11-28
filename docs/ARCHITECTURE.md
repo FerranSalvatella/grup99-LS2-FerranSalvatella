@@ -105,3 +105,6 @@ Navigation with `react-router-dom`.
 | Avatar                              | A link to an image (`avatarUrl` text), no file upload            | Simple JSON update, no file storage (PG-30)            |
 | Public profile                      | Username, description and avatar; never the email               | The email is private (PG-30)                           |
 | Change a profile                    | Only its owner: 401 without login, 403 for another user, 400 if the description (> 1000) or the avatar URL (> 255) is too long | Same limits as the database columns (PG-30) |
+| Owner of an uploaded video          | The username of the uploader is saved in `authorName` (no owner relation for now); "only the owner" checks compare it with the logged username | No change to the data model or to the videoGrabber loader (PG-33) |
+| Upload a video                      | `POST /api/videos` (multipart: file, title, description), login needed; only MP4, max 100 MB; title and description required; saved in the store folder with a new unique name | Every browser plays MP4; same rules as the database columns (PG-33) |
+| Uploaded video without thumbnail    | The API gives `thumbnailUrl: null` and the frontend shows a default image; duration, width and height are 0 (not read from the file) | Reading them needs ffmpeg on the server (PG-33) |

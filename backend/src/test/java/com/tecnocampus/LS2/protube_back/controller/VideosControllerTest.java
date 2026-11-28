@@ -2,6 +2,7 @@ package com.tecnocampus.LS2.protube_back.controller;
 
 import com.tecnocampus.LS2.protube_back.dto.VideoResponse;
 import com.tecnocampus.LS2.protube_back.services.VideoService;
+import com.tecnocampus.LS2.protube_back.services.VideoUploadService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -20,6 +21,9 @@ class VideosControllerTest {
 
     @Mock
     private VideoService videoService;
+
+    @Mock
+    private VideoUploadService videoUploadService;
 
     @InjectMocks
     private VideosController videosController;

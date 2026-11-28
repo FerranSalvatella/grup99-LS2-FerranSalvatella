@@ -3,12 +3,17 @@ package com.tecnocampus.LS2.protube_back.controller;
 import com.tecnocampus.LS2.protube_back.dto.VideoDetailResponse;
 import com.tecnocampus.LS2.protube_back.dto.VideoResponse;
 import com.tecnocampus.LS2.protube_back.services.VideoService;
+import com.tecnocampus.LS2.protube_back.services.VideoUploadService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -18,8 +23,11 @@ public class VideosController {
 
     private final VideoService videoService;
 
-    public VideosController(VideoService videoService) {
+    private final VideoUploadService videoUploadService;
+
+    public VideosController(VideoService videoService, VideoUploadService videoUploadService) {
         this.videoService = videoService;
+        this.videoUploadService = videoUploadService;
     }
 
     @GetMapping
@@ -32,5 +40,16 @@ public class VideosController {
     @GetMapping("/{id}")
     public ResponseEntity<VideoDetailResponse> getVideoById(@PathVariable Long id) {
         return ResponseEntity.ok(videoService.getVideoById(id));
+    }
+
+    @PostMapping
+    public ResponseEntity<VideoDetailResponse> uploadVideo(
+            @RequestParam MultipartFile file,
+            @RequestParam(required = false) String title,
+            @RequestParam(required = false) String description,
+            Authentication authentication) {
+        String uploaderEmail = authentication.getName();
+        VideoDetailResponse video = videoUploadService.upload(file, title, description, uploaderEmail);
+        return ResponseEntity.status(HttpStatus.CREATED).body(video);
     }
 }

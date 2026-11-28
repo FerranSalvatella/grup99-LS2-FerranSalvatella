@@ -4,6 +4,7 @@ import com.tecnocampus.LS2.protube_back.configuration.SecurityConfig;
 import com.tecnocampus.LS2.protube_back.dto.VideoDetailResponse;
 import com.tecnocampus.LS2.protube_back.services.VideoNotFoundException;
 import com.tecnocampus.LS2.protube_back.services.VideoService;
+import com.tecnocampus.LS2.protube_back.services.VideoUploadService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -30,6 +31,9 @@ class VideosControllerWebTest {
 
     @MockBean
     private VideoService videoService;
+
+    @MockBean
+    private VideoUploadService videoUploadService;
 
     // SecurityConfig needs a UserDetailsService; @WebMvcTest does not load the real one (a @Service)
     @MockBean
