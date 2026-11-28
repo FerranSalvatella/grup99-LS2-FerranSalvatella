@@ -33,8 +33,12 @@ public class VideosController {
     @GetMapping
     public ResponseEntity<List<VideoResponse>> getVideos(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "12") int size) {
-        return ResponseEntity.ok(videoService.getVideos(page, size));
+            @RequestParam(defaultValue = "12") int size,
+            @RequestParam(required = false) String search) {
+        if (search == null) {
+            return ResponseEntity.ok(videoService.getVideos(page, size));
+        }
+        return ResponseEntity.ok(videoService.searchVideos(search, page, size));
     }
 
     @GetMapping("/{id}")
