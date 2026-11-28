@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 import type { VideoDetails } from '../api/VideoDetails';
+import CommentsSection from '../components/CommentsSection';
 import VideoPlayer from '../components/VideoPlayer';
 import { getEnv } from '../utils/Env';
 
@@ -59,6 +60,7 @@ function VideoPage() {
     content = <p>Could not load the video.</p>;
   } else if (video !== null) {
     content = (
+      <>
       <div className="row g-4">
         <div className="col-12 col-lg-8">
           <VideoPlayer title={video.title} videoUrl={video.videoUrl} thumbnailUrl={video.thumbnailUrl} />
@@ -74,6 +76,8 @@ function VideoPage() {
           </ul>
         </section>
       </div>
+      <CommentsSection videoId={String(video.id)} />
+      </>
     );
   } else {
     content = <p>Loading video...</p>;
