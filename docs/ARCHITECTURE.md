@@ -93,3 +93,15 @@ Navigation with `react-router-dom`.
 | Thumbnail on upload                 | Optional; if missing, a default image is shown                  | Generating it with ffmpeg on the server adds complexity|
 | Branches                            | Git flow: task branches and PRs to `develop`, releases to `main`| Course Git flow slides                                 |
 | Database in development             | PostgreSQL from `compose.yaml` (`docker compose up db`)         | Same database as production (NFR-01)                   |
+| Register: username                  | Made from the email (part before the `@`); if it is taken, a number is added (`anna2`, `anna3`...) | The form only asks for email and password (PG-26) |
+| Password policy                     | At least 8 characters, with at least one letter and one number  | US-01 asks for a minimum policy (PG-26)                |
+| Validation of the register data     | By hand in `UserService` (no extra library)                     | No new dependency; every rule is visible in the code (PG-26) |
+| CSRF                                | Disabled in `SecurityConfig`                                    | React SPA with a session cookie; simplest setup. Known security trade-off, accepted for this project (PG-26) |
+| Login and logout                    | Own `AuthController`: `POST /api/auth/login` with JSON (email, password) answers 200 + the user or 401; `POST /api/auth/logout` closes the session; `GET /api/auth/me` (needs login) says who is logged in | Same JSON style as register; every step of the login is visible in the code (PG-27) |
+| After register                      | The frontend logs in with the same email and password and goes to the home page | US-01: "redirected to a logged-in state" (PG-28) |
+| Session cookie from the frontend    | axios calls with `withCredentials: true`; CORS of `/api/**` allows credentials | The frontend (port 5173) and the API (port 8080) are different origins (PG-28) |
+| Private pages in the frontend       | A `RequireAuth` component wraps the route of each private page; without session it sends to `/login` and, after the login, back to the wanted page | One reusable rule; upload and analytics use it when they are built (PG-29) |
+| Session after reloading the page    | When the app starts it asks `GET /api/auth/me`; private pages wait for that answer | The Redux store is empty after F5 but the session cookie is still valid (PG-29) |
+| Avatar                              | A link to an image (`avatarUrl` text), no file upload            | Simple JSON update, no file storage (PG-30)            |
+| Public profile                      | Username, description and avatar; never the email               | The email is private (PG-30)                           |
+| Change a profile                    | Only its owner: 401 without login, 403 for another user, 400 if the description (> 1000) or the avatar URL (> 255) is too long | Same limits as the database columns (PG-30) |
