@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import axios from 'axios';
+import { Provider } from 'react-redux';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { setupStore } from '../../store/store';
 import VideoPage from '../VideoPage';
 
 // Fake axios: the tests decide what the API answers.
@@ -27,12 +29,22 @@ const videoDetails = {
 
 function renderVideoPageAt(url: string) {
   render(
-    <MemoryRouter initialEntries={[url]}>
-      <Routes>
-        <Route path="/videos/:id" element={<VideoPage />} />
-      </Routes>
-    </MemoryRouter>
+    <Provider store={setupStore()}>
+      <MemoryRouter initialEntries={[url]}>
+        <Routes>
+          <Route path="/videos/:id" element={<VideoPage />} />
+        </Routes>
+      </MemoryRouter>
+    </Provider>
   );
+}
+
+// The fake API answers the video and, since PG-38, its comments (empty list)
+function answerWithTheVideo(url: string) {
+  if (url.endsWith('/comments')) {
+    return Promise.resolve({ data: [] });
+  }
+  return Promise.resolve({ data: videoDetails });
 }
 
 describe('VideoPage', () => {
@@ -41,7 +53,7 @@ describe('VideoPage', () => {
   });
 
   it('asks the API for the video of the url', async () => {
-    mockedGet.mockResolvedValue({ data: videoDetails });
+    mockedGet.mockImplementation(answerWithTheVideo);
 
     renderVideoPageAt('/videos/7');
     await screen.findByRole('heading', { name: 'Learning Java in 30 seconds' });
@@ -59,7 +71,7 @@ describe('VideoPage', () => {
   });
 
   it('shows the player with the title, author and description', async () => {
-    mockedGet.mockResolvedValue({ data: videoDetails });
+    mockedGet.mockImplementation(answerWithTheVideo);
 
     renderVideoPageAt('/videos/7');
 
@@ -70,7 +82,7 @@ describe('VideoPage', () => {
   });
 
   it('shows the tags of the video', async () => {
-    mockedGet.mockResolvedValue({ data: videoDetails });
+    mockedGet.mockImplementation(answerWithTheVideo);
 
     renderVideoPageAt('/videos/7');
     await screen.findByRole('heading', { name: 'Learning Java in 30 seconds' });
@@ -94,5 +106,15 @@ describe('VideoPage', () => {
     renderVideoPageAt('/videos/7');
 
     expect(await screen.findByText('Could not load the video.')).toBeInTheDocument();
+  });
+
+  it('shows the comments of the video under it (PG-38)', async () => {
+    mockedGet.mockImplementation(answerWithTheVideo);
+
+    renderVideoPageAt('/videos/7');
+
+    expect(await screen.findByRole('heading', { name: 'Comments' })).toBeInTheDocument();
+    expect(await screen.findByText('No comments yet.')).toBeInTheDocument();
+    expect(mockedGet).toHaveBeenCalledWith('other/videos/7/comments');
   });
 });
