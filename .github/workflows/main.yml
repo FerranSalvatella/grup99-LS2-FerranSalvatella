@@ -65,3 +65,83 @@ jobs:
           name: backend-coverage-report
           path: backend/target/site/jacoco/
           if-no-files-found: error
+
+  # E2E tests (PG-39): the whole app (PostgreSQL + backend + frontend) and Playwright with Chromium
+  e2e:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: protube
+          POSTGRES_PASSWORD: protube
+          POSTGRES_DB: protube
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U protube"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # The 2 sample videos of the backend tests are loaded at start (dev profile)
+      ENV_PROTUBE_STORE_DIR: ${{ github.workspace }}/backend/src/test/resources/store/
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Java for backend
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'corretto'
+          java-version: '21'
+
+      - name: Set up Node.js for frontend
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Install the Playwright browser
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Start the backend in the background
+        working-directory: backend
+        run: nohup ./mvnw -q spring-boot:run > ../backend.log 2>&1 &
+
+      - name: Wait until the backend answers
+        run: |
+          for attempt in $(seq 1 60); do
+            if curl --silent --fail http://localhost:8080/api/videos > /dev/null; then
+              echo "Backend is ready"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "The backend did not start in 5 minutes"
+          cat backend.log
+          exit 1
+
+      - name: Run the E2E tests
+        working-directory: frontend
+        run: npm run e2e
+
+      - name: Upload the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: frontend/playwright-report/
+          if-no-files-found: ignore
+
+      - name: Show the backend log
+        if: failure()
+        run: cat backend.log
+
