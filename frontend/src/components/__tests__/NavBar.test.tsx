@@ -95,6 +95,19 @@ describe('NavBar', () => {
     expect(screen.queryByRole('link', { name: 'Upload' })).not.toBeInTheDocument();
   });
 
+  // PG-46
+  it('shows a link to the analytics page to a logged user', async () => {
+    renderNavBar(await createStoreWithAnnaLoggedIn());
+
+    expect(screen.getByRole('link', { name: 'Analytics' })).toHaveAttribute('href', '/analytics');
+  });
+
+  it('does not show the analytics link when nobody is logged in', () => {
+    renderNavBar();
+
+    expect(screen.queryByRole('link', { name: 'Analytics' })).not.toBeInTheDocument();
+  });
+
   it('logs out when the log out button is clicked', async () => {
     renderNavBar(await createStoreWithAnnaLoggedIn());
     mockedPost.mockResolvedValue({ data: null });
