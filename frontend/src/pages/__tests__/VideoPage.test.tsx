@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import axios from 'axios';
 import { Provider } from 'react-redux';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { logIn } from '../../store/authSlice';
 import { setupStore } from '../../store/store';
 import VideoPage from '../VideoPage';
 
@@ -11,10 +12,12 @@ jest.mock('axios', () => ({
   __esModule: true,
   default: {
     get: jest.fn(),
+    post: jest.fn(),
     isAxiosError: (value: { isAxiosError?: boolean }) => value.isAxiosError === true,
   },
 }));
 const mockedGet = axios.get as jest.Mock;
+const mockedPost = axios.post as jest.Mock;
 
 const videoDetails = {
   id: 7,
@@ -25,11 +28,12 @@ const videoDetails = {
   videoUrl: '/media/0.mp4',
   thumbnailUrl: '/media/0.webp',
   duration: 30.5,
+  category: 'Music',
 };
 
-function renderVideoPageAt(url: string) {
+function renderVideoPageAt(url: string, store = setupStore()) {
   render(
-    <Provider store={setupStore()}>
+    <Provider store={store}>
       <MemoryRouter initialEntries={[url]}>
         <Routes>
           <Route path="/videos/:id" element={<VideoPage />} />
@@ -116,5 +120,35 @@ describe('VideoPage', () => {
     expect(await screen.findByRole('heading', { name: 'Comments' })).toBeInTheDocument();
     expect(await screen.findByText('No comments yet.')).toBeInTheDocument();
     expect(mockedGet).toHaveBeenCalledWith('other/videos/7/comments');
+  });
+
+  // ----- PG-42: category and "Edit" link for the owner -----
+
+  it('shows the category of the video', async () => {
+    mockedGet.mockImplementation(answerWithTheVideo);
+
+    renderVideoPageAt('/videos/7');
+
+    expect(await screen.findByText('Category: Music')).toBeInTheDocument();
+  });
+
+  it('does not show the "Edit" link to a visitor', async () => {
+    mockedGet.mockImplementation(answerWithTheVideo);
+
+    renderVideoPageAt('/videos/7');
+    await screen.findByRole('heading', { name: 'Learning Java in 30 seconds' });
+
+    expect(screen.queryByRole('link', { name: 'Edit' })).not.toBeInTheDocument();
+  });
+
+  it('shows the "Edit" link to the owner of the video', async () => {
+    mockedPost.mockResolvedValueOnce({ data: { id: 1, username: 'Code Channel', email: 'code@example.com' } });
+    const ownerStore = setupStore();
+    await ownerStore.dispatch(logIn({ email: 'code@example.com', password: 'secret123' }));
+    mockedGet.mockImplementation(answerWithTheVideo);
+
+    renderVideoPageAt('/videos/7', ownerStore);
+
+    expect(await screen.findByRole('link', { name: 'Edit' })).toHaveAttribute('href', '/videos/7/edit');
   });
 });

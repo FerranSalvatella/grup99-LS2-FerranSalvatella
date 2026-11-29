@@ -2,6 +2,7 @@ import './App.css';
 import { useEffect } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import NavBar from './components/NavBar';
+import EditVideoPage from './pages/EditVideoPage';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import RequireAuth from './components/RequireAuth';
@@ -35,6 +36,14 @@ function App() {
           element={
             <RequireAuth>
               <UploadPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/videos/:id/edit"
+          element={
+            <RequireAuth>
+              <EditVideoPage />
             </RequireAuth>
           }
         />

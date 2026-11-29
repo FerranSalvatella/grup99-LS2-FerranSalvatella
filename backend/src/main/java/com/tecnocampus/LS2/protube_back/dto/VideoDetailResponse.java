@@ -12,6 +12,7 @@ public class VideoDetailResponse {
     private final String videoUrl;
     private final String thumbnailUrl;
     private final double duration;
+    private final String category;
 
     public VideoDetailResponse(Long id, String title, String description, String author,
                                List<String> tags, String videoUrl, String thumbnailUrl, double duration) {
@@ -23,6 +24,21 @@ public class VideoDetailResponse {
         this.videoUrl = videoUrl;
         this.thumbnailUrl = thumbnailUrl;
         this.duration = duration;
+        this.category = null;
+    }
+
+    // With the category (PG-42): used by the video page and the edit page
+    public VideoDetailResponse(Long id, String title, String description, String author, List<String> tags,
+                               String videoUrl, String thumbnailUrl, double duration, String category) {
+        this.id = id;
+        this.title = title;
+        this.description = description;
+        this.author = author;
+        this.tags = tags;
+        this.videoUrl = videoUrl;
+        this.thumbnailUrl = thumbnailUrl;
+        this.duration = duration;
+        this.category = category;
     }
 
     public Long getId() {
@@ -55,5 +71,9 @@ public class VideoDetailResponse {
 
     public double getDuration() {
         return duration;
+    }
+
+    public String getCategory() {
+        return category;
     }
 }
