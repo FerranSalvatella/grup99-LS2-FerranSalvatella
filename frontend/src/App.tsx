@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import NavBar from './components/NavBar';
 import EditVideoPage from './pages/EditVideoPage';
+import AnalyticsPage from './pages/AnalyticsPage';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import RequireAuth from './components/RequireAuth';
@@ -44,6 +45,14 @@ function App() {
           element={
             <RequireAuth>
               <EditVideoPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/analytics"
+          element={
+            <RequireAuth>
+              <AnalyticsPage />
             </RequireAuth>
           }
         />
