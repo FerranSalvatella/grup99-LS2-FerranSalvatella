@@ -14,8 +14,9 @@ jest.mock('axios', () => ({
 const mockedGet = axios.get as jest.Mock;
 const mockedPost = axios.post as jest.Mock;
 
-const existingComments = [{ id: 1, text: 'Nice music!', author: 'bob', createdAt: '2026-11-28T20:05:00' }];
-const newComment = { id: 2, text: 'I agree', author: 'anna', createdAt: '2026-11-28T21:00:00' };
+const existingComments = [{ id: 1, text: 'Nice music!', author: 'bob', createdAt: '2026-11-28T20:05:00', replies: [] }];
+const newComment = { id: 2, text: 'I agree', author: 'anna', createdAt: '2026-11-28T21:00:00', replies: [] };
+const newReply = { id: 3, text: 'Me too', author: 'anna', createdAt: '2026-11-28T21:30:00', replies: [] };
 
 // The section is shown on the page of video 7; /login is a fake login page to check the link
 function renderCommentsSection(store = setupStore()) {
@@ -161,5 +162,97 @@ describe('CommentsSection', () => {
 
     expect(await screen.findByText('Could not send the comment.')).toBeInTheDocument();
     expect(screen.getByLabelText('Write a comment')).toHaveValue('I agree');
+  });
+
+  // ----- Replies (PG-43) -----
+
+  it('does not show "Reply" buttons to a visitor', async () => {
+    mockedGet.mockResolvedValue({ data: existingComments });
+
+    renderCommentsSection();
+    await screen.findByText('Nice music!');
+
+    expect(screen.queryByRole('button', { name: 'Reply' })).not.toBeInTheDocument();
+  });
+
+  it('shows a "Reply" button on each comment to a logged user', async () => {
+    const annaStore = await createStoreWithAnnaLoggedIn();
+    mockedGet.mockResolvedValue({ data: existingComments });
+
+    renderCommentsSection(annaStore);
+
+    expect(await screen.findByRole('button', { name: 'Reply' })).toBeInTheDocument();
+  });
+
+  it('opens a reply box for the chosen comment', async () => {
+    const annaStore = await createStoreWithAnnaLoggedIn();
+    mockedGet.mockResolvedValue({ data: existingComments });
+    renderCommentsSection(annaStore);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Reply' }));
+
+    expect(screen.getByText('Replying to bob')).toBeInTheDocument();
+    expect(screen.getByLabelText('Write a reply')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Send reply' })).toBeInTheDocument();
+  });
+
+  it('sends the reply with the session and shows it under the comment at once', async () => {
+    const annaStore = await createStoreWithAnnaLoggedIn();
+    mockedGet.mockResolvedValue({ data: existingComments });
+    mockedPost.mockResolvedValue({ data: newReply });
+    renderCommentsSection(annaStore);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Reply' }));
+    await userEvent.type(screen.getByLabelText('Write a reply'), 'Me too');
+    await userEvent.click(screen.getByRole('button', { name: 'Send reply' }));
+
+    expect(mockedPost).toHaveBeenLastCalledWith(
+      'other/comments/1/replies',
+      { text: 'Me too' },
+      { withCredentials: true }
+    );
+    const replies = await screen.findByRole('list', { name: 'Replies to bob' });
+    expect(within(replies).getByText('Me too')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Write a reply')).not.toBeInTheDocument();
+  });
+
+  it('closes the reply box without sending when Cancel is clicked', async () => {
+    const annaStore = await createStoreWithAnnaLoggedIn();
+    mockedGet.mockResolvedValue({ data: existingComments });
+    renderCommentsSection(annaStore);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Reply' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.queryByLabelText('Write a reply')).not.toBeInTheDocument();
+    // Only the login call: no reply was sent
+    expect(mockedPost).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not send an empty reply', async () => {
+    const annaStore = await createStoreWithAnnaLoggedIn();
+    mockedGet.mockResolvedValue({ data: existingComments });
+    renderCommentsSection(annaStore);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Reply' }));
+    await userEvent.type(screen.getByLabelText('Write a reply'), '   ');
+    await userEvent.click(screen.getByRole('button', { name: 'Send reply' }));
+
+    expect(screen.getByText('Write something before sending.')).toBeInTheDocument();
+    expect(mockedPost).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows an error and keeps the reply box when the reply cannot be sent', async () => {
+    const annaStore = await createStoreWithAnnaLoggedIn();
+    mockedGet.mockResolvedValue({ data: existingComments });
+    mockedPost.mockRejectedValue({ response: { status: 400 } });
+    renderCommentsSection(annaStore);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Reply' }));
+    await userEvent.type(screen.getByLabelText('Write a reply'), 'Me too');
+    await userEvent.click(screen.getByRole('button', { name: 'Send reply' }));
+
+    expect(await screen.findByText('Could not send the reply.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Write a reply')).toHaveValue('Me too');
   });
 });

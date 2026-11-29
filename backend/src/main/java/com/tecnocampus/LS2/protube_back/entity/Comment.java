@@ -33,6 +33,11 @@ public class Comment {
     @JoinColumn(name = "video_id")
     private Video video;
 
+    // The comment this one answers (PG-43). Empty (null) if it is not a reply.
+    @ManyToOne
+    @JoinColumn(name = "parent_id")
+    private Comment parent;
+
     public Comment() {
     }
 
@@ -70,5 +75,13 @@ public class Comment {
 
     public void setVideo(Video video) {
         this.video = video;
+    }
+
+    public Comment getParent() {
+        return parent;
+    }
+
+    public void setParent(Comment parent) {
+        this.parent = parent;
     }
 }
