@@ -137,6 +137,34 @@ class VideoRepositoryTest {
         return page.getContent().stream().map(Video::getTitle).toList();
     }
 
+    // ----- Analytics (PG-45): the videos of one author, newest first -----
+
+    @Test
+    void shouldFindTheVideosOfAnAuthorNewestFirst() {
+        LocalDateTime now = LocalDateTime.of(2026, 11, 29, 12, 0);
+        videoRepository.save(createVideoOf("Old video", "lucia", now.minusDays(2)));
+        videoRepository.save(createVideoOf("Video of marc", "marc", now.minusDays(1)));
+        videoRepository.save(createVideoOf("New video", "lucia", now));
+
+        List<Video> videos = videoRepository.findByAuthorNameOrderByCreatedAtDescIdDesc("lucia");
+
+        assertEquals(List.of("New video", "Old video"), videos.stream().map(Video::getTitle).toList());
+    }
+
+    @Test
+    void shouldFindNoVideosOfAnAuthorWithoutVideos() {
+        videoRepository.save(createVideoOf("Video of marc", "marc", LocalDateTime.now()));
+
+        assertTrue(videoRepository.findByAuthorNameOrderByCreatedAtDescIdDesc("lucia").isEmpty());
+    }
+
+    private Video createVideoOf(String title, String authorName, LocalDateTime createdAt) {
+        Video video = createVideo(title);
+        video.setAuthorName(authorName);
+        video.setCreatedAt(createdAt);
+        return video;
+    }
+
     private Video createVideoToSearch(String title, String description, List<String> tags) {
         Video video = createVideo(title);
         video.setDescription(description);

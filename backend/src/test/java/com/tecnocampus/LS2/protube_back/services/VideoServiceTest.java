@@ -7,6 +7,7 @@ import com.tecnocampus.LS2.protube_back.repository.UserRepository;
 import com.tecnocampus.LS2.protube_back.repository.VideoRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -95,6 +96,30 @@ class VideoServiceTest {
         when(videoRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThrows(VideoNotFoundException.class, () -> videoService.getVideoById(99L));
+    }
+
+    // ----- Views (PG-45): every time a video is opened, its view count goes up -----
+
+    @Test
+    void shouldAddOneViewWhenAVideoIsOpened() {
+        Video video = new Video();
+        video.setTitle("Relaxing piano music");
+        video.setViewCount(10);
+        when(videoRepository.findById(5L)).thenReturn(Optional.of(video));
+
+        videoService.getVideoById(5L);
+
+        ArgumentCaptor<Video> captor = ArgumentCaptor.forClass(Video.class);
+        verify(videoRepository).save(captor.capture());
+        assertEquals(11, captor.getValue().getViewCount());
+    }
+
+    @Test
+    void shouldNotCountAViewOfAnUnknownVideo() {
+        when(videoRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(VideoNotFoundException.class, () -> videoService.getVideoById(99L));
+        verify(videoRepository, never()).save(any(Video.class));
     }
 
     @Test

@@ -15,4 +15,7 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
 
     // PG-43: the replies of one comment, oldest first (like a conversation)
     List<Comment> findByParentIdOrderByCreatedAtAscIdAsc(Long parentId);
+
+    // PG-45: how many comments a video has (replies included)
+    long countByVideoId(Long videoId);
 }

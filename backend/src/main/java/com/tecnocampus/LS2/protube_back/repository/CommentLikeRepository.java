@@ -14,4 +14,7 @@ public interface CommentLikeRepository extends JpaRepository<CommentLike, Long> 
 
     // The like of this user on this comment, if there is one
     Optional<CommentLike> findByCommentAndUser(Comment comment, User user);
+
+    // PG-45: how many likes all the comments (and replies) of a video have together
+    long countByCommentVideoId(Long videoId);
 }
