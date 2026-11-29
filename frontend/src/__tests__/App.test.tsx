@@ -190,4 +190,12 @@ describe('App routes', () => {
 
     expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument();
   });
+
+  // ----- PG-46: the analytics page is private -----
+
+  it('sends a visitor from /analytics to the login page', async () => {
+    renderAppAt('/analytics');
+
+    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument();
+  });
 });
