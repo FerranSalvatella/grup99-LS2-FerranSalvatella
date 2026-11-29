@@ -2,6 +2,7 @@ package com.tecnocampus.LS2.protube_back.controller;
 
 import com.tecnocampus.LS2.protube_back.dto.VideoDetailResponse;
 import com.tecnocampus.LS2.protube_back.dto.VideoResponse;
+import com.tecnocampus.LS2.protube_back.dto.VideoUpdateRequest;
 import com.tecnocampus.LS2.protube_back.services.VideoService;
 import com.tecnocampus.LS2.protube_back.services.VideoUploadService;
 import org.springframework.http.HttpStatus;
@@ -10,6 +11,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -55,5 +58,13 @@ public class VideosController {
         String uploaderEmail = authentication.getName();
         VideoDetailResponse video = videoUploadService.upload(file, title, description, uploaderEmail);
         return ResponseEntity.status(HttpStatus.CREATED).body(video);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<VideoDetailResponse> updateVideo(
+            @PathVariable Long id,
+            @RequestBody VideoUpdateRequest changes,
+            Authentication authentication) {
+        return ResponseEntity.ok(videoService.updateVideo(id, changes, authentication.getName()));
     }
 }
