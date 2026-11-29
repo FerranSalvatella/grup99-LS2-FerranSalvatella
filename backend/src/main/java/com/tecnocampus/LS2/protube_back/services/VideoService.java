@@ -60,7 +60,11 @@ public class VideoService {
             throw new VideoNotFoundException(id);
         }
 
-        return convertToDetailResponse(foundVideo.get());
+        Video video = foundVideo.get();
+        video.setViewCount(video.getViewCount() + 1);
+        videoRepository.save(video);
+
+        return convertToDetailResponse(video);
     }
 
     public VideoDetailResponse updateVideo(Long id, VideoUpdateRequest changes, String loggedEmail) {
