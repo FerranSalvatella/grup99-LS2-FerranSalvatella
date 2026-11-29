@@ -156,6 +156,32 @@ npm run format                            # Prettier
 
 The MVP requires **more than 50% coverage** on both apps.
 
+### E2E tests (Playwright)
+
+The E2E tests are in `frontend/e2e/` and run against the **whole app**: PostgreSQL, the backend and the frontend.
+Playwright starts the frontend by itself; the database and the backend must be running first.
+
+```bash
+# 1. Database (from the repository root)
+docker compose up db
+
+# 2. Backend with the 2 sample videos of the tests (another terminal, from backend/)
+#    Linux / macOS:
+ENV_PROTUBE_STORE_DIR="$(pwd)/src/test/resources/store/" ./mvnw spring-boot:run
+#    Windows PowerShell:
+#    $env:ENV_PROTUBE_STORE_DIR = "$PWD\src\test\resources\store\"; .\mvnw.cmd spring-boot:run
+
+# 3. E2E tests (another terminal, from frontend/)
+npx playwright install chromium           # only the first time: downloads the browser
+npm run e2e                               # runs every test in frontend/e2e/
+npx playwright test --ui                  # the same, with a window to watch each step
+npx playwright show-report                # opens the report of the last run
+```
+
+If `npm run dev` is already running, Playwright uses it instead of starting a new one.
+If the database already has videos (from the real store), they are not loaded again: use an empty database
+(`docker compose down -v` deletes the data) or check videos that exist in it.
+
 ### CI
 
 `.github/workflows/main.yml` runs on every PR and push to `main`:
@@ -163,6 +189,8 @@ The MVP requires **more than 50% coverage** on both apps.
 1. Frontend: `npm ci` → `npm run build` → `npm run test` → `npm run lint`
 2. Backend: `./mvnw clean verify -Pcoverage`
 3. Uploads both coverage reports as build artifacts.
+4. A second job, `e2e`, starts PostgreSQL (GitHub service), the backend with the sample videos of
+   `backend/src/test/resources/store/` and runs `npm run e2e`. If it fails, the Playwright report is uploaded.
 
 Before opening a PR, run the same steps locally so the pipeline stays green.
 

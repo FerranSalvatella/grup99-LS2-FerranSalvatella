@@ -132,4 +132,54 @@ describe('App routes', () => {
 
     expect(await within(screen.getByRole('navigation')).findByText('anna')).toBeInTheDocument();
   });
+
+  // ----- PG-34: the upload page is private -----
+
+  it('sends a visitor from /upload to the login page', async () => {
+    renderAppAt('/upload');
+
+    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument();
+  });
+
+  it('shows the upload page at /upload to a logged user', async () => {
+    mockedGet.mockImplementation((url: string) => {
+      if (url === 'other/auth/me') {
+        return Promise.resolve({ data: { id: 1, username: 'anna', email: 'anna@example.com' } });
+      }
+      return Promise.resolve({ data: [] });
+    });
+
+    renderAppAt('/upload');
+
+    expect(await screen.findByRole('heading', { name: 'Upload a video' })).toBeInTheDocument();
+  });
+
+  // ----- PG-36: search from the menu -----
+
+  it('shows the search results page at /search', async () => {
+    renderAppAt('/search?q=football');
+
+    expect(screen.getByRole('heading', { name: 'Results for "football"' })).toBeInTheDocument();
+    expect(await screen.findByText('No videos found')).toBeInTheDocument();
+  });
+
+  it('searches from the menu and shows the results', async () => {
+    mockedGet.mockImplementation((url: string, config?: { params?: { search?: string } }) => {
+      if (url === 'other/auth/me') {
+        return Promise.reject({ response: { status: 401 } });
+      }
+      if (url === 'other/videos' && config?.params?.search === 'piano') {
+        return Promise.resolve({
+          data: [{ id: 1, title: 'Relaxing piano music', thumbnailUrl: '/media/1.webp', duration: 65 }],
+        });
+      }
+      return Promise.resolve({ data: [] });
+    });
+    renderAppAt('/');
+
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Search videos' }), 'piano{Enter}');
+
+    expect(await screen.findByRole('heading', { name: 'Results for "piano"' })).toBeInTheDocument();
+    expect(await screen.findByText('Relaxing piano music')).toBeInTheDocument();
+  });
 });

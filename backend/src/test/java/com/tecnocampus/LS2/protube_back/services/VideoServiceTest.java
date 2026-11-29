@@ -18,9 +18,13 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
 class VideoServiceTest {
@@ -101,5 +105,87 @@ class VideoServiceTest {
     @Test
     void shouldRejectAPageSizeBiggerThanTheMaximum() {
         assertThrows(InvalidPaginationException.class, () -> videoService.getVideos(0, 101));
+    }
+
+    // ----- Uploaded videos have no thumbnail (PG-33): the URL is null, the frontend shows a default image -----
+
+    @Test
+    void shouldGiveNoThumbnailUrlInTheListWhenTheVideoHasNoThumbnail() {
+        Video uploaded = new Video();
+        uploaded.setTitle("My cat");
+        Pageable firstPage = PageRequest.of(0, 12, Sort.by("id"));
+        when(videoRepository.findAll(firstPage)).thenReturn(new PageImpl<>(List.of(uploaded)));
+
+        List<VideoResponse> videos = videoService.getVideos(0, 12);
+
+        assertNull(videos.get(0).getThumbnailUrl());
+    }
+
+    @Test
+    void shouldGiveNoThumbnailUrlInTheDetailWhenTheVideoHasNoThumbnail() {
+        Video uploaded = new Video();
+        uploaded.setTitle("My cat");
+        uploaded.setVideoFileName("abc.mp4");
+        when(videoRepository.findById(5L)).thenReturn(Optional.of(uploaded));
+
+        VideoDetailResponse details = videoService.getVideoById(5L);
+
+        assertNull(details.getThumbnailUrl());
+        assertEquals("/media/abc.mp4", details.getVideoUrl());
+    }
+
+    // ----- Search (PG-35) -----
+
+    @Test
+    void shouldSearchTheTextInTheRepository() {
+        Video piano = new Video();
+        piano.setTitle("Relaxing piano music");
+        piano.setThumbnailFileName("1.webp");
+        Pageable firstPage = PageRequest.of(0, 12, Sort.by("id"));
+        when(videoRepository.searchByText("piano", firstPage)).thenReturn(new PageImpl<>(List.of(piano)));
+
+        List<VideoResponse> videos = videoService.searchVideos("piano", 0, 12);
+
+        assertEquals(1, videos.size());
+        assertEquals("Relaxing piano music", videos.get(0).getTitle());
+        assertEquals("/media/1.webp", videos.get(0).getThumbnailUrl());
+    }
+
+    @Test
+    void shouldRemoveTheSpacesAroundTheSearchText() {
+        Pageable firstPage = PageRequest.of(0, 12, Sort.by("id"));
+        when(videoRepository.searchByText("piano", firstPage)).thenReturn(new PageImpl<>(List.of()));
+
+        List<VideoResponse> videos = videoService.searchVideos("  piano  ", 0, 12);
+
+        assertTrue(videos.isEmpty());
+    }
+
+    @Test
+    void shouldReturnAnEmptyListWhenNothingMatches() {
+        Pageable firstPage = PageRequest.of(0, 12, Sort.by("id"));
+        when(videoRepository.searchByText("football", firstPage)).thenReturn(new PageImpl<>(List.of()));
+
+        List<VideoResponse> videos = videoService.searchVideos("football", 0, 12);
+
+        assertTrue(videos.isEmpty());
+    }
+
+    @Test
+    void shouldReturnAllVideosWhenTheSearchIsEmpty() {
+        Video piano = new Video();
+        piano.setTitle("Relaxing piano music");
+        Pageable firstPage = PageRequest.of(0, 12, Sort.by("id"));
+        when(videoRepository.findAll(firstPage)).thenReturn(new PageImpl<>(List.of(piano)));
+
+        List<VideoResponse> videos = videoService.searchVideos("   ", 0, 12);
+
+        assertEquals(1, videos.size());
+        verify(videoRepository, never()).searchByText(any(), any());
+    }
+
+    @Test
+    void shouldCheckThePageAlsoWhenSearching() {
+        assertThrows(InvalidPaginationException.class, () -> videoService.searchVideos("piano", -1, 12));
     }
 }

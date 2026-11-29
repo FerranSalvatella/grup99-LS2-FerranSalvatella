@@ -25,4 +25,10 @@ describe('VideoCard', () => {
 
     expect(screen.getByRole('link')).toHaveAttribute('href', '/videos/3');
   });
+
+  it('shows the default image when the video has no thumbnail', () => {
+    render(<VideoCard video={{ ...video, thumbnailUrl: null }} />, { wrapper: MemoryRouter });
+
+    expect(screen.getByRole('img', { name: 'Relaxing piano music' })).toHaveAttribute('src', '/default-thumbnail.svg');
+  });
 });

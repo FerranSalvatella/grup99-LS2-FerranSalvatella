@@ -45,7 +45,7 @@ The `.mp4` and `.webp` files stay in the store folder and are served under `/med
 |---------------|----------------------------------------|---------------------------------------------|
 | GET           | `/api/videos?page=0&size=12`           | Paginated list                              |
 | GET           | `/api/videos/{id}`                     | Detail (adds one view)                      |
-| GET           | `/api/videos/search?q=...`             | Search in title, description and tags       |
+| GET           | `/api/videos?search=...`               | Search in title, description and tags       |
 | POST          | `/api/videos`                          | Upload (multipart: file + data)             |
 | PUT           | `/api/videos/{id}`                     | Edit metadata (only the owner)              |
 | GET / POST    | `/api/videos/{id}/comments`            | List / add comments                         |
@@ -105,3 +105,10 @@ Navigation with `react-router-dom`.
 | Avatar                              | A link to an image (`avatarUrl` text), no file upload            | Simple JSON update, no file storage (PG-30)            |
 | Public profile                      | Username, description and avatar; never the email               | The email is private (PG-30)                           |
 | Change a profile                    | Only its owner: 401 without login, 403 for another user, 400 if the description (> 1000) or the avatar URL (> 255) is too long | Same limits as the database columns (PG-30) |
+| Owner of an uploaded video          | The username of the uploader is saved in `authorName` (no owner relation for now); "only the owner" checks compare it with the logged username | No change to the data model or to the videoGrabber loader (PG-33) |
+| Upload a video                      | `POST /api/videos` (multipart: file, title, description), login needed; only MP4, max 100 MB; title and description required; saved in the store folder with a new unique name | Every browser plays MP4; same rules as the database columns (PG-33) |
+| Uploaded video without thumbnail    | The API gives `thumbnailUrl: null` and the frontend shows a default image; duration, width and height are 0 (not read from the file) | Reading them needs ffmpeg on the server (PG-33) |
+| Search                              | `GET /api/videos?search=...`: the whole text (as it is, any upper or lower case) inside the title, the description or a tag; results in order of id, with the same pages as the list; empty search = all videos | The professor's MVP asks for tags too; one simple query (PG-35) |
+| Search page                         | Search bar in the menu; Enter goes to `/search?q=...`, which shows up to 100 results in the video grid (no pages); empty search goes to the home page | First page of the backend with its maximum size; enough for the demo (PG-36) |
+| Comments                            | `GET /api/videos/{id}/comments` is public (newest first); `POST` needs login; text required, max 1000 characters; the API gives the author's username, never the email; replies (`parent`) come in PG-43 | US-09; same style as the other limits (PG-37) |
+| E2E tests                           | Playwright in `frontend/e2e/`, against the whole app (PostgreSQL + backend with the 2 sample videos of the tests + frontend); own CI job `e2e` | A true end-to-end test (NFR-02: "against a fresh environment") (PG-39) |

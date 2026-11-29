@@ -44,6 +44,12 @@ describe('NavBar', () => {
     expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
   });
 
+  it('shows the search bar on every page', () => {
+    renderNavBar();
+
+    expect(screen.getByRole('searchbox', { name: 'Search videos' })).toBeInTheDocument();
+  });
+
   it('shows the name of the app', () => {
     renderNavBar();
 
@@ -75,6 +81,18 @@ describe('NavBar', () => {
     renderNavBar(await createStoreWithAnnaLoggedIn());
 
     expect(screen.getByRole('link', { name: 'anna' })).toHaveAttribute('href', '/users/anna');
+  });
+
+  it('shows a link to the upload page to a logged user', async () => {
+    renderNavBar(await createStoreWithAnnaLoggedIn());
+
+    expect(screen.getByRole('link', { name: 'Upload' })).toHaveAttribute('href', '/upload');
+  });
+
+  it('does not show the upload link when nobody is logged in', () => {
+    renderNavBar();
+
+    expect(screen.queryByRole('link', { name: 'Upload' })).not.toBeInTheDocument();
   });
 
   it('logs out when the log out button is clicked', async () => {

@@ -7,6 +7,8 @@ export default {
   preset: 'ts-jest',
   setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
   testEnvironment: 'jest-environment-jsdom',
+  // The E2E tests (e2e/ folder) are run by Playwright, not by Jest
+  testPathIgnorePatterns: ['/node_modules/', '<rootDir>/e2e/'],
   transform: {
     ...tsJestTransformCfg,
   },

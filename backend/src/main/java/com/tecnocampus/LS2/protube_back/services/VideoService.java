@@ -30,16 +30,20 @@ public class VideoService {
 
         Pageable pageRequest = PageRequest.of(page, size, Sort.by("id"));
         Page<Video> videoPage = videoRepository.findAll(pageRequest);
-        List<VideoResponse> videos = new ArrayList<>();
+        return convertToResponses(videoPage);
+    }
 
-        for (Video video : videoPage.getContent()) {
-            String thumbnailUrl = "/media/" + video.getThumbnailFileName();
-            VideoResponse response = new VideoResponse(
-                    video.getId(), video.getTitle(), thumbnailUrl, video.getDuration());
-            videos.add(response);
+    public List<VideoResponse> searchVideos(String text, int page, int size) {
+        if (text == null || text.isBlank()) {
+            return getVideos(page, size);
         }
 
-        return videos;
+        validatePage(page, size);
+
+        String cleanText = text.trim();
+        Pageable pageRequest = PageRequest.of(page, size, Sort.by("id"));
+        Page<Video> videoPage = videoRepository.searchByText(cleanText, pageRequest);
+        return convertToResponses(videoPage);
     }
 
     public VideoDetailResponse getVideoById(Long id) {
@@ -50,7 +54,7 @@ public class VideoService {
 
         Video video = foundVideo.get();
         String videoUrl = "/media/" + video.getVideoFileName();
-        String thumbnailUrl = "/media/" + video.getThumbnailFileName();
+        String thumbnailUrl = buildThumbnailUrl(video);
 
         return new VideoDetailResponse(
                 video.getId(),
@@ -61,6 +65,27 @@ public class VideoService {
                 videoUrl,
                 thumbnailUrl,
                 video.getDuration());
+    }
+
+    private List<VideoResponse> convertToResponses(Page<Video> videoPage) {
+        List<VideoResponse> videos = new ArrayList<>();
+
+        for (Video video : videoPage.getContent()) {
+            String thumbnailUrl = buildThumbnailUrl(video);
+            VideoResponse response = new VideoResponse(
+                    video.getId(), video.getTitle(), thumbnailUrl, video.getDuration());
+            videos.add(response);
+        }
+
+        return videos;
+    }
+
+    // Uploaded videos have no thumbnail yet, so their thumbnail url is null
+    private String buildThumbnailUrl(Video video) {
+        if (video.getThumbnailFileName() == null) {
+            return null;
+        }
+        return "/media/" + video.getThumbnailFileName();
     }
 
     private void validatePage(int page, int size) {

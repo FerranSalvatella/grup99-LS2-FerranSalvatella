@@ -24,4 +24,10 @@ describe('VideoPlayer', () => {
 
     expect(screen.getByLabelText('Relaxing piano music')).toHaveAttribute('controls');
   });
+
+  it('shows the default image before the video starts when there is no thumbnail', () => {
+    render(<VideoPlayer title="My cat" videoUrl="/media/abc.mp4" thumbnailUrl={null} />);
+
+    expect(screen.getByLabelText('My cat')).toHaveAttribute('poster', '/default-thumbnail.svg');
+  });
 });

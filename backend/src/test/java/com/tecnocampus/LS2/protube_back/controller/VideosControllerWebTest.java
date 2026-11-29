@@ -2,8 +2,10 @@ package com.tecnocampus.LS2.protube_back.controller;
 
 import com.tecnocampus.LS2.protube_back.configuration.SecurityConfig;
 import com.tecnocampus.LS2.protube_back.dto.VideoDetailResponse;
+import com.tecnocampus.LS2.protube_back.dto.VideoResponse;
 import com.tecnocampus.LS2.protube_back.services.VideoNotFoundException;
 import com.tecnocampus.LS2.protube_back.services.VideoService;
+import com.tecnocampus.LS2.protube_back.services.VideoUploadService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -31,6 +33,9 @@ class VideosControllerWebTest {
     @MockBean
     private VideoService videoService;
 
+    @MockBean
+    private VideoUploadService videoUploadService;
+
     // SecurityConfig needs a UserDetailsService; @WebMvcTest does not load the real one (a @Service)
     @MockBean
     private UserDetailsService userDetailsService;
@@ -54,5 +59,24 @@ class VideosControllerWebTest {
 
         mockMvc.perform(get("/api/videos/99"))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldSearchWithTheSearchParameterWithoutLogin() throws Exception {
+        VideoResponse piano = new VideoResponse(1L, "Relaxing piano music", "/media/1.webp", 65.0);
+        when(videoService.searchVideos("piano", 0, 12)).thenReturn(List.of(piano));
+
+        mockMvc.perform(get("/api/videos").param("search", "piano"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].title").value("Relaxing piano music"));
+    }
+
+    @Test
+    void shouldAnswerAnEmptyListWhenTheSearchFindsNothing() throws Exception {
+        when(videoService.searchVideos("football", 0, 12)).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/videos").param("search", "football"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
     }
 }
