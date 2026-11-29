@@ -104,6 +104,16 @@ class CommentRepositoryTest {
         assertEquals("First", replies.get(0).getParent().getText());
     }
 
+    // PG-45: the number of comments of a video counts the replies too, but not the comments of other videos
+    @Test
+    void shouldCountTheCommentsOfAVideoWithTheReplies() {
+        Comment first = commentRepository.save(createComment("First", pianoVideo, LocalDateTime.now()));
+        commentRepository.save(createReply("A reply", first, LocalDateTime.now()));
+        commentRepository.save(createComment("About pasta", cookingVideo, LocalDateTime.now()));
+
+        assertEquals(2, commentRepository.countByVideoId(pianoVideo.getId()));
+    }
+
     private Comment createReply(String text, Comment parent, LocalDateTime createdAt) {
         Comment reply = createComment(text, parent.getVideo(), createdAt);
         reply.setParent(parent);

@@ -79,6 +79,38 @@ class CommentLikeRepositoryTest {
         assertThrows(DataIntegrityViolationException.class, () -> commentLikeRepository.saveAndFlush(secondLike));
     }
 
+    // PG-45: the likes of a video are the likes of all its comments and replies, not of other videos
+    @Test
+    void shouldCountTheLikesOfAllTheCommentsOfAVideo() {
+        Comment reply = new Comment();
+        reply.setText("Thanks!");
+        reply.setAuthor(anna);
+        reply.setVideo(comment.getVideo());
+        reply.setParent(comment);
+        reply.setCreatedAt(LocalDateTime.now());
+        reply = commentRepository.save(reply);
+        Comment commentOnOtherVideo = saveCommentOnANewVideo();
+        commentLikeRepository.save(new CommentLike(anna, comment));
+        commentLikeRepository.save(new CommentLike(bob, comment));
+        commentLikeRepository.save(new CommentLike(bob, reply));
+        commentLikeRepository.save(new CommentLike(anna, commentOnOtherVideo));
+
+        assertEquals(3, commentLikeRepository.countByCommentVideoId(comment.getVideo().getId()));
+    }
+
+    private Comment saveCommentOnANewVideo() {
+        Video otherVideo = new Video();
+        otherVideo.setTitle("Cooking pasta");
+        otherVideo.setCreatedAt(LocalDateTime.now());
+        otherVideo = videoRepository.save(otherVideo);
+        Comment other = new Comment();
+        other.setText("Yummy");
+        other.setAuthor(bob);
+        other.setVideo(otherVideo);
+        other.setCreatedAt(LocalDateTime.now());
+        return commentRepository.save(other);
+    }
+
     private User saveUser(String username) {
         User user = new User();
         user.setUsername(username);
