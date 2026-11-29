@@ -7,4 +7,7 @@ export interface VideoComment {
   author: string;
   createdAt: string;
   replies: VideoComment[];
+  // PG-44: number of likes, and if the logged user likes it (always false for a visitor)
+  likeCount: number;
+  likedByMe: boolean;
 }

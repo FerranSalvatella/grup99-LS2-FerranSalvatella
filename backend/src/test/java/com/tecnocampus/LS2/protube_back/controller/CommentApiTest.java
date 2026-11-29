@@ -3,6 +3,7 @@ package com.tecnocampus.LS2.protube_back.controller;
 import com.tecnocampus.LS2.protube_back.entity.Comment;
 import com.tecnocampus.LS2.protube_back.entity.User;
 import com.tecnocampus.LS2.protube_back.entity.Video;
+import com.tecnocampus.LS2.protube_back.repository.CommentLikeRepository;
 import com.tecnocampus.LS2.protube_back.repository.CommentRepository;
 import com.tecnocampus.LS2.protube_back.repository.UserRepository;
 import com.tecnocampus.LS2.protube_back.repository.VideoRepository;
@@ -38,6 +39,9 @@ class CommentApiTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private CommentLikeRepository commentLikeRepository;
 
     @Autowired
     private CommentRepository commentRepository;
@@ -77,6 +81,8 @@ class CommentApiTest {
 
     // The replies first: a comment cannot be deleted while a reply points to it (PG-43)
     private void deleteAllComments() {
+        // The likes first: they point to the comments (PG-44)
+        commentLikeRepository.deleteAll();
         List<Comment> replies = commentRepository.findAll().stream()
                 .filter(comment -> comment.getParent() != null)
                 .toList();

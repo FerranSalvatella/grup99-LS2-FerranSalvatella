@@ -4,6 +4,7 @@ import com.tecnocampus.LS2.protube_back.dto.CommentResponse;
 import com.tecnocampus.LS2.protube_back.entity.Comment;
 import com.tecnocampus.LS2.protube_back.entity.User;
 import com.tecnocampus.LS2.protube_back.entity.Video;
+import com.tecnocampus.LS2.protube_back.repository.CommentLikeRepository;
 import com.tecnocampus.LS2.protube_back.repository.CommentRepository;
 import com.tecnocampus.LS2.protube_back.repository.UserRepository;
 import com.tecnocampus.LS2.protube_back.repository.VideoRepository;
@@ -42,6 +43,10 @@ class CommentReplyServiceTest {
     @Mock
     private UserRepository userRepository;
 
+    // Needed since PG-44: the comments are listed with their likes
+    @Mock
+    private CommentLikeRepository commentLikeRepository;
+
     private CommentService commentService;
 
     private User anna;
@@ -50,7 +55,7 @@ class CommentReplyServiceTest {
 
     @BeforeEach
     void setUp() {
-        commentService = new CommentService(commentRepository, videoRepository, userRepository);
+        commentService = new CommentService(commentRepository, videoRepository, userRepository, commentLikeRepository);
         anna = new User();
         anna.setUsername("anna");
         anna.setEmail("anna@example.com");
