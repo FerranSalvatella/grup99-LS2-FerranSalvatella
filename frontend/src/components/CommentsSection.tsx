@@ -14,6 +14,20 @@ interface CommentsSectionProps {
 
 type CommentsStatus = 'loading' | 'success' | 'error';
 
+// What POST and DELETE /comments/{id}/like answer
+interface LikeResult {
+  likeCount: number;
+  likedByMe: boolean;
+}
+
+// Same comment with the new likes, only if it is the one with that id
+function updateLikes(comment: VideoComment, commentId: number, likes: LikeResult): VideoComment {
+  if (comment.id !== commentId) {
+    return comment;
+  }
+  return { ...comment, likeCount: likes.likeCount, likedByMe: likes.likedByMe };
+}
+
 // PG-38: the comments of a video and, for a logged user, the form to write a new one
 function CommentsSection({ videoId }: CommentsSectionProps) {
   const location = useLocation();
@@ -28,6 +42,7 @@ function CommentsSection({ videoId }: CommentsSectionProps) {
   const [replyingTo, setReplyingTo] = useState<VideoComment | null>(null);
   const [replyText, setReplyText] = useState('');
   const [replyMessage, setReplyMessage] = useState('');
+  const [likeMessage, setLikeMessage] = useState('');
 
   useEffect(() => {
     // Ignore the answer of a previous video (or of an unmounted page)
@@ -104,6 +119,28 @@ function CommentsSection({ videoId }: CommentsSectionProps) {
     }
   }
 
+  async function handleLikeClick(clickedComment: VideoComment) {
+    const likeUrl = getEnv().API_BASE_URL + '/comments/' + clickedComment.id + '/like';
+
+    try {
+      let response;
+      if (clickedComment.likedByMe) {
+        response = await axios.delete<LikeResult>(likeUrl, { withCredentials: true });
+      } else {
+        response = await axios.post<LikeResult>(likeUrl, null, { withCredentials: true });
+      }
+      setLikeMessage('');
+      setComments(
+        comments.map((comment) => {
+          const replies = comment.replies.map((reply) => updateLikes(reply, clickedComment.id, response.data));
+          return { ...updateLikes(comment, clickedComment.id, response.data), replies };
+        })
+      );
+    } catch {
+      setLikeMessage('Could not save the like.');
+    }
+  }
+
   function handleReplyClick(comment: VideoComment) {
     setReplyingTo(comment);
     setReplyText('');
@@ -124,7 +161,8 @@ function CommentsSection({ videoId }: CommentsSectionProps) {
   } else {
     // no onReply = no Reply buttons, so visitors dont see them
     const onReply = user === null ? undefined : handleReplyClick;
-    list = <CommentList comments={comments} onReply={onReply} />;
+    const onLike = user === null ? undefined : handleLikeClick;
+    list = <CommentList comments={comments} onReply={onReply} onLike={onLike} />;
   }
 
   let writeArea: ReactNode;
@@ -169,6 +207,7 @@ function CommentsSection({ videoId }: CommentsSectionProps) {
       <h2>Comments</h2>
       {writeArea}
       {replyArea}
+      {likeMessage !== '' && <p className="text-danger">{likeMessage}</p>}
       {list}
     </section>
   );

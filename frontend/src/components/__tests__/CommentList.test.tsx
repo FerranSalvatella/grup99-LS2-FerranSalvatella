@@ -7,12 +7,38 @@ const bobComment = {
   text: 'Second comment',
   author: 'bob',
   createdAt: '2026-11-28T21:00:00',
+  likeCount: 2,
+  likedByMe: true,
   replies: [
-    { id: 3, text: 'A reply', author: 'anna', createdAt: '2026-11-28T21:30:00', replies: [] },
-    { id: 4, text: 'Another reply', author: 'carl', createdAt: '2026-11-28T21:45:00', replies: [] },
+    {
+      id: 3,
+      text: 'A reply',
+      author: 'anna',
+      createdAt: '2026-11-28T21:30:00',
+      replies: [],
+      likeCount: 0,
+      likedByMe: false,
+    },
+    {
+      id: 4,
+      text: 'Another reply',
+      author: 'carl',
+      createdAt: '2026-11-28T21:45:00',
+      replies: [],
+      likeCount: 0,
+      likedByMe: false,
+    },
   ],
 };
-const annaComment = { id: 1, text: 'First comment', author: 'anna', createdAt: '2026-11-28T20:05:00', replies: [] };
+const annaComment = {
+  id: 1,
+  text: 'First comment',
+  author: 'anna',
+  createdAt: '2026-11-28T20:05:00',
+  replies: [],
+  likeCount: 0,
+  likedByMe: false,
+};
 const comments = [bobComment, annaComment];
 
 describe('CommentList', () => {
@@ -85,5 +111,41 @@ describe('CommentList', () => {
     await userEvent.click(within(replies).getAllByRole('button', { name: 'Reply' })[1]);
 
     expect(onReply).toHaveBeenCalledWith(bobComment);
+  });
+
+  // ----- Likes (PG-44) -----
+
+  it('shows the number of likes of each comment and reply', () => {
+    render(<CommentList comments={comments} />);
+
+    expect(screen.getByText('2 likes')).toBeInTheDocument();
+    // annaComment and the two replies have 0 likes
+    expect(screen.getAllByText('0 likes')).toHaveLength(3);
+  });
+
+  it('shows no "Like" buttons when onLike is not given', () => {
+    render(<CommentList comments={comments} />);
+
+    expect(screen.queryByRole('button', { name: 'Like' })).not.toBeInTheDocument();
+  });
+
+  it('shows a "Like" button for every comment and reply, pressed when I like it', () => {
+    render(<CommentList comments={comments} onLike={() => {}} />);
+
+    const likeButtons = screen.getAllByRole('button', { name: 'Like' });
+    expect(likeButtons).toHaveLength(4);
+    // bobComment is liked by me, the others are not
+    expect(likeButtons[0]).toHaveAttribute('aria-pressed', 'true');
+    expect(likeButtons[1]).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('gives the clicked comment or reply to onLike', async () => {
+    const onLike = jest.fn();
+    render(<CommentList comments={comments} onLike={onLike} />);
+
+    const replies = screen.getByRole('list', { name: 'Replies to bob' });
+    await userEvent.click(within(replies).getAllByRole('button', { name: 'Like' })[0]);
+
+    expect(onLike).toHaveBeenCalledWith(bobComment.replies[0]);
   });
 });

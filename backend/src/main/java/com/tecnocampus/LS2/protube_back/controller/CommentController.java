@@ -26,8 +26,13 @@ public class CommentController {
     }
 
     @GetMapping
-    public ResponseEntity<List<CommentResponse>> getComments(@PathVariable Long videoId) {
-        return ResponseEntity.ok(commentService.getComments(videoId));
+    public ResponseEntity<List<CommentResponse>> getComments(@PathVariable Long videoId,
+                                                             Authentication authentication) {
+        String loggedEmail = null;
+        if (authentication != null) {
+            loggedEmail = authentication.getName();
+        }
+        return ResponseEntity.ok(commentService.getComments(videoId, loggedEmail));
     }
 
     @PostMapping
