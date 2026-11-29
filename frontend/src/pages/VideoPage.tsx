@@ -1,10 +1,11 @@
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import type { VideoDetails } from '../api/VideoDetails';
 import CommentsSection from '../components/CommentsSection';
 import VideoPlayer from '../components/VideoPlayer';
+import { useAppSelector } from '../store/hooks';
 import { getEnv } from '../utils/Env';
 
 type VideoPageStatus = 'loading' | 'success' | 'notFound' | 'error';
@@ -12,6 +13,7 @@ type VideoPageStatus = 'loading' | 'success' | 'notFound' | 'error';
 // PG-23 (human part): fetch one video and show one of four possible states.
 function VideoPage() {
   const { id } = useParams();
+  const loggedUser = useAppSelector((state) => state.auth.user);
   const [video, setVideo] = useState<VideoDetails | null>(null);
   const [status, setStatus] = useState<VideoPageStatus>('loading');
 
@@ -69,11 +71,15 @@ function VideoPage() {
             <h1>{video.title}</h1>
             <p>By {video.author}</p>
             <p>{video.description}</p>
+            {video.category && <p>Category: {video.category}</p>}
             <ul>
               {video.tags.map((tag) => (
                 <li key={tag}>{tag}</li>
               ))}
             </ul>
+            {loggedUser !== null && loggedUser.username === video.author && (
+              <Link to={'/videos/' + video.id + '/edit'}>Edit</Link>
+            )}
           </section>
         </div>
         <CommentsSection videoId={String(video.id)} />

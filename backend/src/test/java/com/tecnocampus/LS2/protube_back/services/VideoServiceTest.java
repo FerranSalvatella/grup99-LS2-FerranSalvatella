@@ -3,6 +3,7 @@ package com.tecnocampus.LS2.protube_back.services;
 import com.tecnocampus.LS2.protube_back.dto.VideoDetailResponse;
 import com.tecnocampus.LS2.protube_back.dto.VideoResponse;
 import com.tecnocampus.LS2.protube_back.entity.Video;
+import com.tecnocampus.LS2.protube_back.repository.UserRepository;
 import com.tecnocampus.LS2.protube_back.repository.VideoRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -31,6 +32,10 @@ class VideoServiceTest {
 
     @Mock
     private VideoRepository videoRepository;
+
+    // Needed since PG-42: VideoService checks who owns a video
+    @Mock
+    private UserRepository userRepository;
 
     @InjectMocks
     private VideoService videoService;
@@ -187,5 +192,20 @@ class VideoServiceTest {
     @Test
     void shouldCheckThePageAlsoWhenSearching() {
         assertThrows(InvalidPaginationException.class, () -> videoService.searchVideos("piano", -1, 12));
+    }
+
+    // ----- Category in the details (PG-42) -----
+
+    @Test
+    void shouldGiveTheCategoryInTheDetails() {
+        Video video = new Video();
+        video.setTitle("Relaxing piano music");
+        video.setCategory("Music");
+        video.setVideoFileName("1.mp4");
+        when(videoRepository.findById(1L)).thenReturn(Optional.of(video));
+
+        VideoDetailResponse details = videoService.getVideoById(1L);
+
+        assertEquals("Music", details.getCategory());
     }
 }
