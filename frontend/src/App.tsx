@@ -8,6 +8,7 @@ import RequireAuth from './components/RequireAuth';
 import NotFoundPage from './pages/NotFoundPage';
 import ProfilePage from './pages/ProfilePage';
 import RegisterPage from './pages/RegisterPage';
+import SearchPage from './pages/SearchPage';
 import UploadPage from './pages/UploadPage';
 import VideoPage from './pages/VideoPage';
 import { fetchCurrentUser } from './store/authSlice';
@@ -37,6 +38,7 @@ function App() {
             </RequireAuth>
           }
         />
+        <Route path="/search" element={<SearchPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </div>

@@ -44,6 +44,12 @@ describe('NavBar', () => {
     expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
   });
 
+  it('shows the search bar on every page', () => {
+    renderNavBar();
+
+    expect(screen.getByRole('searchbox', { name: 'Search videos' })).toBeInTheDocument();
+  });
+
   it('shows the name of the app', () => {
     renderNavBar();
 

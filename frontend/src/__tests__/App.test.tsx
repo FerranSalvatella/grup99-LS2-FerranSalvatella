@@ -153,4 +153,33 @@ describe('App routes', () => {
 
     expect(await screen.findByRole('heading', { name: 'Upload a video' })).toBeInTheDocument();
   });
+
+  // ----- PG-36: search from the menu -----
+
+  it('shows the search results page at /search', async () => {
+    renderAppAt('/search?q=football');
+
+    expect(screen.getByRole('heading', { name: 'Results for "football"' })).toBeInTheDocument();
+    expect(await screen.findByText('No videos found')).toBeInTheDocument();
+  });
+
+  it('searches from the menu and shows the results', async () => {
+    mockedGet.mockImplementation((url: string, config?: { params?: { search?: string } }) => {
+      if (url === 'other/auth/me') {
+        return Promise.reject({ response: { status: 401 } });
+      }
+      if (url === 'other/videos' && config?.params?.search === 'piano') {
+        return Promise.resolve({
+          data: [{ id: 1, title: 'Relaxing piano music', thumbnailUrl: '/media/1.webp', duration: 65 }],
+        });
+      }
+      return Promise.resolve({ data: [] });
+    });
+    renderAppAt('/');
+
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Search videos' }), 'piano{Enter}');
+
+    expect(await screen.findByRole('heading', { name: 'Results for "piano"' })).toBeInTheDocument();
+    expect(await screen.findByText('Relaxing piano music')).toBeInTheDocument();
+  });
 });
