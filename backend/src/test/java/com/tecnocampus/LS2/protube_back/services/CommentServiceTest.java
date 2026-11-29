@@ -64,8 +64,9 @@ class CommentServiceTest {
     void shouldReturnTheCommentsOfAVideoInTheOrderOfTheRepository() {
         LocalDateTime now = LocalDateTime.of(2026, 11, 28, 20, 0);
         when(videoRepository.findById(1L)).thenReturn(Optional.of(pianoVideo));
-        when(commentRepository.findByVideoIdOrderByCreatedAtDescIdDesc(1L)).thenReturn(List.of(
+        when(commentRepository.findByVideoIdAndParentIsNullOrderByCreatedAtDescIdDesc(1L)).thenReturn(List.of(
                 createComment("Newest", now), createComment("Oldest", now.minusHours(1))));
+        when(commentRepository.findByParentIdOrderByCreatedAtAscIdAsc(any())).thenReturn(List.of());
 
         List<CommentResponse> comments = commentService.getComments(1L);
 
@@ -79,7 +80,7 @@ class CommentServiceTest {
     @Test
     void shouldReturnAnEmptyListWhenTheVideoHasNoComments() {
         when(videoRepository.findById(1L)).thenReturn(Optional.of(pianoVideo));
-        when(commentRepository.findByVideoIdOrderByCreatedAtDescIdDesc(1L)).thenReturn(List.of());
+        when(commentRepository.findByVideoIdAndParentIsNullOrderByCreatedAtDescIdDesc(1L)).thenReturn(List.of());
 
         assertTrue(commentService.getComments(1L).isEmpty());
     }
@@ -89,6 +90,23 @@ class CommentServiceTest {
         when(videoRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThrows(VideoNotFoundException.class, () -> commentService.getComments(99L));
+    }
+
+    @Test
+    void shouldGiveTheRepliesOfEachCommentUnderIt() {
+        LocalDateTime now = LocalDateTime.of(2026, 11, 29, 12, 0);
+        Comment first = createComment("First", now.minusHours(2));
+        when(videoRepository.findById(1L)).thenReturn(Optional.of(pianoVideo));
+        when(commentRepository.findByVideoIdAndParentIsNullOrderByCreatedAtDescIdDesc(1L)).thenReturn(List.of(first));
+        when(commentRepository.findByParentIdOrderByCreatedAtAscIdAsc(any())).thenReturn(List.of(
+                createComment("A reply", now.minusHours(1)), createComment("Another reply", now)));
+
+        List<CommentResponse> comments = commentService.getComments(1L);
+
+        assertEquals(1, comments.size());
+        assertEquals(2, comments.get(0).getReplies().size());
+        assertEquals("A reply", comments.get(0).getReplies().get(0).getText());
+        assertEquals("Another reply", comments.get(0).getReplies().get(1).getText());
     }
 
     // ----- Write a comment -----

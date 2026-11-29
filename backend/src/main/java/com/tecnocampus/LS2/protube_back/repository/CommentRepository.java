@@ -9,4 +9,10 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
 
     // The comments of one video, newest first (if two have the same date, the last saved first)
     List<Comment> findByVideoIdOrderByCreatedAtDescIdDesc(Long videoId);
+
+    // PG-43: only the comments that are not replies, newest first
+    List<Comment> findByVideoIdAndParentIsNullOrderByCreatedAtDescIdDesc(Long videoId);
+
+    // PG-43: the replies of one comment, oldest first (like a conversation)
+    List<Comment> findByParentIdOrderByCreatedAtAscIdAsc(Long parentId);
 }

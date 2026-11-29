@@ -25,6 +25,10 @@ function CommentsSection({ videoId }: CommentsSectionProps) {
   const [newText, setNewText] = useState('');
   const [formMessage, setFormMessage] = useState('');
 
+  const [replyingTo, setReplyingTo] = useState<VideoComment | null>(null);
+  const [replyText, setReplyText] = useState('');
+  const [replyMessage, setReplyMessage] = useState('');
+
   useEffect(() => {
     // Ignore the answer of a previous video (or of an unmounted page)
     let cancelled = false;
@@ -70,13 +74,57 @@ function CommentsSection({ videoId }: CommentsSectionProps) {
     }
   }
 
+  async function handleReplySubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (replyingTo === null) {
+      return;
+    }
+    if (replyText.trim() === '') {
+      setReplyMessage('Write something before sending.');
+      return;
+    }
+
+    const repliedCommentId = replyingTo.id;
+    try {
+      const response = await axios.post<VideoComment>(
+        getEnv().API_BASE_URL + '/comments/' + repliedCommentId + '/replies',
+        { text: replyText },
+        { withCredentials: true }
+      );
+      const newReply = response.data;
+      setComments(
+        comments.map((comment) =>
+          comment.id === repliedCommentId ? { ...comment, replies: [...comment.replies, newReply] } : comment
+        )
+      );
+      handleReplyCancel();
+    } catch {
+      setReplyMessage('Could not send the reply.');
+    }
+  }
+
+  function handleReplyClick(comment: VideoComment) {
+    setReplyingTo(comment);
+    setReplyText('');
+    setReplyMessage('');
+  }
+
+  function handleReplyCancel() {
+    setReplyingTo(null);
+    setReplyText('');
+    setReplyMessage('');
+  }
+
   let list: ReactNode;
   if (status === 'loading') {
     list = <p>Loading comments...</p>;
   } else if (status === 'error') {
     list = <p>Could not load the comments.</p>;
   } else {
-    list = <CommentList comments={comments} />;
+    // no onReply = no Reply buttons, so visitors dont see them
+    const onReply = user === null ? undefined : handleReplyClick;
+    list = <CommentList comments={comments} onReply={onReply} />;
   }
 
   let writeArea: ReactNode;
@@ -99,10 +147,28 @@ function CommentsSection({ videoId }: CommentsSectionProps) {
     );
   }
 
+  let replyArea: ReactNode = null;
+  if (replyingTo !== null) {
+    replyArea = (
+      <form onSubmit={handleReplySubmit} noValidate>
+        <p>Replying to {replyingTo.author}</p>
+        <FormField label="Write a reply" type="textarea" value={replyText} onChange={setReplyText} />
+        {replyMessage !== '' && <p className="text-danger">{replyMessage}</p>}
+        <button type="submit" className="btn btn-primary me-2">
+          Send reply
+        </button>
+        <button type="button" className="btn btn-secondary" onClick={handleReplyCancel}>
+          Cancel
+        </button>
+      </form>
+    );
+  }
+
   return (
     <section className="mt-4">
       <h2>Comments</h2>
       {writeArea}
+      {replyArea}
       {list}
     </section>
   );

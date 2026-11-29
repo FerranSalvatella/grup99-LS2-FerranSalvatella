@@ -76,6 +76,40 @@ class CommentRepositoryTest {
         assertEquals(List.of("About pasta"), comments.stream().map(Comment::getText).toList());
     }
 
+    // ----- Replies (PG-43) -----
+
+    @Test
+    void shouldFindOnlyTheCommentsThatAreNotReplies() {
+        Comment first = commentRepository.save(createComment("First", pianoVideo, LocalDateTime.now().minusHours(1)));
+        Comment reply = createComment("A reply", pianoVideo, LocalDateTime.now());
+        reply.setParent(first);
+        commentRepository.save(reply);
+
+        List<Comment> comments =
+                commentRepository.findByVideoIdAndParentIsNullOrderByCreatedAtDescIdDesc(pianoVideo.getId());
+
+        assertEquals(List.of("First"), comments.stream().map(Comment::getText).toList());
+    }
+
+    @Test
+    void shouldFindTheRepliesOfACommentOldestFirst() {
+        LocalDateTime now = LocalDateTime.of(2026, 11, 29, 12, 0);
+        Comment first = commentRepository.save(createComment("First", pianoVideo, now.minusHours(3)));
+        commentRepository.save(createReply("Second reply", first, now));
+        commentRepository.save(createReply("First reply", first, now.minusHours(1)));
+
+        List<Comment> replies = commentRepository.findByParentIdOrderByCreatedAtAscIdAsc(first.getId());
+
+        assertEquals(List.of("First reply", "Second reply"), replies.stream().map(Comment::getText).toList());
+        assertEquals("First", replies.get(0).getParent().getText());
+    }
+
+    private Comment createReply(String text, Comment parent, LocalDateTime createdAt) {
+        Comment reply = createComment(text, parent.getVideo(), createdAt);
+        reply.setParent(parent);
+        return reply;
+    }
+
     private Video saveVideo(String title) {
         Video video = new Video();
         video.setTitle(title);
