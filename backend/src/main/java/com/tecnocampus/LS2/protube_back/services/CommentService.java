@@ -32,27 +32,30 @@ public class CommentService {
     public List<CommentResponse> getComments(Long videoId) {
         findVideo(videoId);
 
-        // The repository already gives the comments from the newest to the oldest
-        List<Comment> comments = commentRepository.findByVideoIdOrderByCreatedAtDescIdDesc(videoId);
+        List<Comment> comments = commentRepository.findByVideoIdAndParentIsNullOrderByCreatedAtDescIdDesc(videoId);
         List<CommentResponse> responses = new ArrayList<>();
 
         for (Comment comment : comments) {
-            responses.add(convertToResponse(comment));
+            List<Comment> replies = commentRepository.findByParentIdOrderByCreatedAtAscIdAsc(comment.getId());
+            List<CommentResponse> replyResponses = new ArrayList<>();
+            for (Comment reply : replies) {
+                replyResponses.add(convertToResponse(reply));
+            }
+
+            CommentResponse response = new CommentResponse(
+                    comment.getId(),
+                    comment.getText(),
+                    comment.getAuthor().getUsername(),
+                    comment.getCreatedAt(),
+                    replyResponses);
+            responses.add(response);
         }
 
         return responses;
     }
 
     public CommentResponse addComment(Long videoId, String text, String authorEmail) {
-        if (text == null || text.isBlank()) {
-            throw new InvalidCommentException("The comment cannot be empty");
-        }
-
-        String cleanText = text.trim();
-        if (cleanText.length() > Comment.MAX_TEXT_LENGTH) {
-            throw new InvalidCommentException(
-                    "The comment is too long (max " + Comment.MAX_TEXT_LENGTH + " characters)");
-        }
+        String cleanText = validateText(text);
 
         Video video = findVideo(videoId);
         User author = findAuthor(authorEmail);
@@ -65,6 +68,47 @@ public class CommentService {
         Comment savedComment = commentRepository.save(comment);
 
         return convertToResponse(savedComment);
+    }
+
+    public CommentResponse addReply(Long commentId, String text, String authorEmail) {
+        String cleanText = validateText(text);
+
+        Optional<Comment> foundComment = commentRepository.findById(commentId);
+        if (foundComment.isEmpty()) {
+            throw new CommentNotFoundException(commentId);
+        }
+        Comment comment = foundComment.get();
+
+        // Only one level of replies: an answer to a reply goes under the first comment
+        Comment firstComment = comment;
+        if (comment.getParent() != null) {
+            firstComment = comment.getParent();
+        }
+
+        User author = findAuthor(authorEmail);
+
+        Comment reply = new Comment();
+        reply.setText(cleanText);
+        reply.setAuthor(author);
+        reply.setVideo(firstComment.getVideo());
+        reply.setParent(firstComment);
+        reply.setCreatedAt(LocalDateTime.now());
+        Comment savedReply = commentRepository.save(reply);
+
+        return convertToResponse(savedReply);
+    }
+
+    private String validateText(String text) {
+        if (text == null || text.isBlank()) {
+            throw new InvalidCommentException("The comment cannot be empty");
+        }
+
+        String cleanText = text.trim();
+        if (cleanText.length() > Comment.MAX_TEXT_LENGTH) {
+            throw new InvalidCommentException(
+                    "The comment is too long (max " + Comment.MAX_TEXT_LENGTH + " characters)");
+        }
+        return cleanText;
     }
 
     private Video findVideo(Long videoId) {
