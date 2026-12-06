@@ -1,7 +1,7 @@
 # Workflow document
 
-**Approved on:** pending team review
-**Approved by:** pending (PR that adds `docs/WORKFLOW.md`)
+**Approved on:** 2026-11-11
+**Approved by:** Ferran Salvatella (only team member), merging [pull request #2](https://github.com/FerranSalvatella/grup99-ls2-ferransalvatella/pull/2)
 **Used for:** writing or updating the step by step workflow of the project
 
 ## Prompt

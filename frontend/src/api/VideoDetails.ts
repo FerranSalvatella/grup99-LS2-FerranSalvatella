@@ -9,4 +9,6 @@ export interface VideoDetails {
   // null for uploaded videos without thumbnail
   thumbnailUrl: string | null;
   duration: number;
+  // Can be empty (null) for uploaded videos; the owner can change it (PG-42)
+  category: string | null;
 }

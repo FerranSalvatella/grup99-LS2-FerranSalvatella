@@ -14,6 +14,20 @@ interface CommentsSectionProps {
 
 type CommentsStatus = 'loading' | 'success' | 'error';
 
+// What POST and DELETE /comments/{id}/like answer
+interface LikeResult {
+  likeCount: number;
+  likedByMe: boolean;
+}
+
+// Same comment with the new likes, only if it is the one with that id
+function updateLikes(comment: VideoComment, commentId: number, likes: LikeResult): VideoComment {
+  if (comment.id !== commentId) {
+    return comment;
+  }
+  return { ...comment, likeCount: likes.likeCount, likedByMe: likes.likedByMe };
+}
+
 // PG-38: the comments of a video and, for a logged user, the form to write a new one
 function CommentsSection({ videoId }: CommentsSectionProps) {
   const location = useLocation();
@@ -24,6 +38,11 @@ function CommentsSection({ videoId }: CommentsSectionProps) {
   const [status, setStatus] = useState<CommentsStatus>('loading');
   const [newText, setNewText] = useState('');
   const [formMessage, setFormMessage] = useState('');
+
+  const [replyingTo, setReplyingTo] = useState<VideoComment | null>(null);
+  const [replyText, setReplyText] = useState('');
+  const [replyMessage, setReplyMessage] = useState('');
+  const [likeMessage, setLikeMessage] = useState('');
 
   useEffect(() => {
     // Ignore the answer of a previous video (or of an unmounted page)
@@ -70,13 +89,80 @@ function CommentsSection({ videoId }: CommentsSectionProps) {
     }
   }
 
+  async function handleReplySubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (replyingTo === null) {
+      return;
+    }
+    if (replyText.trim() === '') {
+      setReplyMessage('Write something before sending.');
+      return;
+    }
+
+    const repliedCommentId = replyingTo.id;
+    try {
+      const response = await axios.post<VideoComment>(
+        getEnv().API_BASE_URL + '/comments/' + repliedCommentId + '/replies',
+        { text: replyText },
+        { withCredentials: true }
+      );
+      const newReply = response.data;
+      setComments(
+        comments.map((comment) =>
+          comment.id === repliedCommentId ? { ...comment, replies: [...comment.replies, newReply] } : comment
+        )
+      );
+      handleReplyCancel();
+    } catch {
+      setReplyMessage('Could not send the reply.');
+    }
+  }
+
+  async function handleLikeClick(clickedComment: VideoComment) {
+    const likeUrl = getEnv().API_BASE_URL + '/comments/' + clickedComment.id + '/like';
+
+    try {
+      let response;
+      if (clickedComment.likedByMe) {
+        response = await axios.delete<LikeResult>(likeUrl, { withCredentials: true });
+      } else {
+        response = await axios.post<LikeResult>(likeUrl, null, { withCredentials: true });
+      }
+      setLikeMessage('');
+      setComments(
+        comments.map((comment) => {
+          const replies = comment.replies.map((reply) => updateLikes(reply, clickedComment.id, response.data));
+          return { ...updateLikes(comment, clickedComment.id, response.data), replies };
+        })
+      );
+    } catch {
+      setLikeMessage('Could not save the like.');
+    }
+  }
+
+  function handleReplyClick(comment: VideoComment) {
+    setReplyingTo(comment);
+    setReplyText('');
+    setReplyMessage('');
+  }
+
+  function handleReplyCancel() {
+    setReplyingTo(null);
+    setReplyText('');
+    setReplyMessage('');
+  }
+
   let list: ReactNode;
   if (status === 'loading') {
     list = <p>Loading comments...</p>;
   } else if (status === 'error') {
     list = <p>Could not load the comments.</p>;
   } else {
-    list = <CommentList comments={comments} />;
+    // no onReply = no Reply buttons, so visitors dont see them
+    const onReply = user === null ? undefined : handleReplyClick;
+    const onLike = user === null ? undefined : handleLikeClick;
+    list = <CommentList comments={comments} onReply={onReply} onLike={onLike} />;
   }
 
   let writeArea: ReactNode;
@@ -99,10 +185,29 @@ function CommentsSection({ videoId }: CommentsSectionProps) {
     );
   }
 
+  let replyArea: ReactNode = null;
+  if (replyingTo !== null) {
+    replyArea = (
+      <form onSubmit={handleReplySubmit} noValidate>
+        <p>Replying to {replyingTo.author}</p>
+        <FormField label="Write a reply" type="textarea" value={replyText} onChange={setReplyText} />
+        {replyMessage !== '' && <p className="text-danger">{replyMessage}</p>}
+        <button type="submit" className="btn btn-primary me-2">
+          Send reply
+        </button>
+        <button type="button" className="btn btn-secondary" onClick={handleReplyCancel}>
+          Cancel
+        </button>
+      </form>
+    );
+  }
+
   return (
     <section className="mt-4">
       <h2>Comments</h2>
       {writeArea}
+      {replyArea}
+      {likeMessage !== '' && <p className="text-danger">{likeMessage}</p>}
       {list}
     </section>
   );

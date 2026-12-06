@@ -182,4 +182,20 @@ describe('App routes', () => {
     expect(await screen.findByRole('heading', { name: 'Results for "piano"' })).toBeInTheDocument();
     expect(await screen.findByText('Relaxing piano music')).toBeInTheDocument();
   });
+
+  // ----- PG-42: the edit page of a video is private -----
+
+  it('sends a visitor from /videos/7/edit to the login page', async () => {
+    renderAppAt('/videos/7/edit');
+
+    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument();
+  });
+
+  // ----- PG-46: the analytics page is private -----
+
+  it('sends a visitor from /analytics to the login page', async () => {
+    renderAppAt('/analytics');
+
+    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument();
+  });
 });

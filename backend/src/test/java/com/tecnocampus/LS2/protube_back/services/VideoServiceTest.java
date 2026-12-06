@@ -3,9 +3,11 @@ package com.tecnocampus.LS2.protube_back.services;
 import com.tecnocampus.LS2.protube_back.dto.VideoDetailResponse;
 import com.tecnocampus.LS2.protube_back.dto.VideoResponse;
 import com.tecnocampus.LS2.protube_back.entity.Video;
+import com.tecnocampus.LS2.protube_back.repository.UserRepository;
 import com.tecnocampus.LS2.protube_back.repository.VideoRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -31,6 +33,10 @@ class VideoServiceTest {
 
     @Mock
     private VideoRepository videoRepository;
+
+    // Needed since PG-42: VideoService checks who owns a video
+    @Mock
+    private UserRepository userRepository;
 
     @InjectMocks
     private VideoService videoService;
@@ -90,6 +96,30 @@ class VideoServiceTest {
         when(videoRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThrows(VideoNotFoundException.class, () -> videoService.getVideoById(99L));
+    }
+
+    // ----- Views (PG-45): every time a video is opened, its view count goes up -----
+
+    @Test
+    void shouldAddOneViewWhenAVideoIsOpened() {
+        Video video = new Video();
+        video.setTitle("Relaxing piano music");
+        video.setViewCount(10);
+        when(videoRepository.findById(5L)).thenReturn(Optional.of(video));
+
+        videoService.getVideoById(5L);
+
+        ArgumentCaptor<Video> captor = ArgumentCaptor.forClass(Video.class);
+        verify(videoRepository).save(captor.capture());
+        assertEquals(11, captor.getValue().getViewCount());
+    }
+
+    @Test
+    void shouldNotCountAViewOfAnUnknownVideo() {
+        when(videoRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(VideoNotFoundException.class, () -> videoService.getVideoById(99L));
+        verify(videoRepository, never()).save(any(Video.class));
     }
 
     @Test
@@ -187,5 +217,20 @@ class VideoServiceTest {
     @Test
     void shouldCheckThePageAlsoWhenSearching() {
         assertThrows(InvalidPaginationException.class, () -> videoService.searchVideos("piano", -1, 12));
+    }
+
+    // ----- Category in the details (PG-42) -----
+
+    @Test
+    void shouldGiveTheCategoryInTheDetails() {
+        Video video = new Video();
+        video.setTitle("Relaxing piano music");
+        video.setCategory("Music");
+        video.setVideoFileName("1.mp4");
+        when(videoRepository.findById(1L)).thenReturn(Optional.of(video));
+
+        VideoDetailResponse details = videoService.getVideoById(1L);
+
+        assertEquals("Music", details.getCategory());
     }
 }

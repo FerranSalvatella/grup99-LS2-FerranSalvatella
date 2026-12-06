@@ -1,5 +1,8 @@
 .vscode/
 .idea/
-# Default local video store (ENV_PROTUBE_STORE_DIR fallback for compose and the devcontainer)
+# Default local video store (ENV_PROTUBE_STORE_DIR fallback for compose and the devcontainer).
+# Not in Git: the videos are downloaded with the videoGrabber tool (docker compose run --rm videograbber).
 /store/
 /node_modules/
+# Store of the E2E tests (made from the sample videos, see DEVELOPMENT.md)
+/e2e-store/

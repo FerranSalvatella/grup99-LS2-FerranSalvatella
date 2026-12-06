@@ -1,7 +1,7 @@
 # Tests and boilerplate for a ticket (human writes the main logic)
 
-**Approved on:** pending (review in the Pull Request that adds this file)
-**Approved by:** pending
+**Approved on:** 2026-11-14
+**Approved by:** Ferran Salvatella (only team member), merging [pull request #6](https://github.com/FerranSalvatella/grup99-ls2-ferransalvatella/pull/6)
 **Used for:** splitting a ticket into a human part and an AI part. The AI writes only boilerplate (DTOs, test data)
 and the unit tests that describe the expected behaviour. A team member writes the main logic and makes the tests pass.
 

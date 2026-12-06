@@ -17,21 +17,20 @@ the MVP spec see [REQUIREMENT.md](./REQUIREMENT.md).
 ## Quick start with Docker only (recommended)
 
 If installing the toolchain below gives you trouble, you only need [Docker Desktop](https://www.docker.com/products/docker-desktop/)
-(plus VS Code with the *Dev Containers* extension for option B). By default both options use the gitignored `store/`
-folder at the repo root as the video store. Set `ENV_PROTUBE_STORE_DIR` on the host to use a different folder.
+(plus VS Code with the *Dev Containers* extension for option B). By default both options use the `store/` folder at the
+repo root as the video store (gitignored: fill it with videoGrabber). Set `ENV_PROTUBE_STORE_DIR` on the host to use a different folder.
 
 ```bash
-docker compose run --rm videograbber   # once: fills store/ with sample videos
+docker compose run --rm videograbber   # once: fills store/ with sample videos (needs internet)
 ```
 
-**A. Run only the backend in Docker** (you keep editing in your IDE):
+**A. Run the whole app in Docker** (as the teacher will run it, see `DELIVERY.md`):
 
 ```bash
-docker compose up backend         # http://localhost:8080 (dev profile, PostgreSQL from `db`); first run downloads dependencies
-docker compose restart backend    # after changing Java code
+docker compose up --build         # http://localhost:8080 (prod profile: backend + built frontend, PostgreSQL from `db`)
 ```
 
-The frontend still runs on the host (`cd frontend && npm install && npm run dev`).
+After changing code, run the same command again: `--build` builds the image with the new code.
 
 **B. Develop inside a dev container** (Corretto 21 + Node 22 preinstalled): open the repo in VS Code and run
 *Dev Containers: Reopen in Container* (IntelliJ: open `.devcontainer/devcontainer.json` and use the gutter icon; also works
@@ -158,20 +157,31 @@ The MVP requires **more than 50% coverage** on both apps.
 
 ### E2E tests (Playwright)
 
-The E2E tests are in `frontend/e2e/` and run against the **whole app**: PostgreSQL, the backend and the frontend.
+The E2E tests are in `frontend/e2e/` (register and login, play, upload, search and comment; helpers in
+`frontend/e2e/helpers.ts`) and run against the **whole app**: PostgreSQL, the backend and the frontend.
 Playwright starts the frontend by itself; the database and the backend must be running first.
 
 ```bash
 # 1. Database (from the repository root)
 docker compose up db
 
-# 2. Backend with the 2 sample videos of the tests (another terminal, from backend/)
+# 2. The store of the E2E tests: the 2 sample videos of the tests with a real video file (from the repository root)
 #    Linux / macOS:
-ENV_PROTUBE_STORE_DIR="$(pwd)/src/test/resources/store/" ./mvnw spring-boot:run
+mkdir -p e2e-store
+cp backend/src/test/resources/store/0.json backend/src/test/resources/store/1.json e2e-store/
+cp frontend/e2e/fixtures/sample.mp4 e2e-store/0.mp4
+cp frontend/e2e/fixtures/sample.mp4 e2e-store/1.mp4
 #    Windows PowerShell:
-#    $env:ENV_PROTUBE_STORE_DIR = "$PWD\src\test\resources\store\"; .\mvnw.cmd spring-boot:run
+#    mkdir e2e-store; copy backend\src\test\resources\store\*.json e2e-store\
+#    copy frontend\e2e\fixtures\sample.mp4 e2e-store\0.mp4; copy frontend\e2e\fixtures\sample.mp4 e2e-store\1.mp4
 
-# 3. E2E tests (another terminal, from frontend/)
+# 3. Backend with that store (another terminal, from backend/)
+#    Linux / macOS:
+ENV_PROTUBE_STORE_DIR="$(pwd)/../e2e-store/" ./mvnw spring-boot:run
+#    Windows PowerShell:
+#    $env:ENV_PROTUBE_STORE_DIR = "$PWD\..\e2e-store\"; .\mvnw.cmd spring-boot:run
+
+# 4. E2E tests (another terminal, from frontend/)
 npx playwright install chromium           # only the first time: downloads the browser
 npm run e2e                               # runs every test in frontend/e2e/
 npx playwright test --ui                  # the same, with a window to watch each step
@@ -189,8 +199,10 @@ If the database already has videos (from the real store), they are not loaded ag
 1. Frontend: `npm ci` → `npm run build` → `npm run test` → `npm run lint`
 2. Backend: `./mvnw clean verify -Pcoverage`
 3. Uploads both coverage reports as build artifacts.
-4. A second job, `e2e`, starts PostgreSQL (GitHub service), the backend with the sample videos of
-   `backend/src/test/resources/store/` and runs `npm run e2e`. If it fails, the Playwright report is uploaded.
+4. A second job, `e2e`, starts PostgreSQL (GitHub service), the backend with the 2 sample videos of
+   `backend/src/test/resources/store/` (copied to `e2e-store/` with the test video `frontend/e2e/fixtures/sample.mp4`)
+   and runs `npm run e2e`. If it fails, the Playwright report is uploaded.
+5. A third job, `docker`, starts the whole app with `docker compose up --build` and runs `scripts/check-docker-compose.sh`.
 
 Before opening a PR, run the same steps locally so the pipeline stays green.
 

@@ -9,13 +9,41 @@ import CommentsSection from '../CommentsSection';
 
 jest.mock('axios', () => ({
   __esModule: true,
-  default: { get: jest.fn(), post: jest.fn() },
+  default: { get: jest.fn(), post: jest.fn(), delete: jest.fn() },
 }));
 const mockedGet = axios.get as jest.Mock;
 const mockedPost = axios.post as jest.Mock;
+const mockedDelete = axios.delete as jest.Mock;
 
-const existingComments = [{ id: 1, text: 'Nice music!', author: 'bob', createdAt: '2026-11-28T20:05:00' }];
-const newComment = { id: 2, text: 'I agree', author: 'anna', createdAt: '2026-11-28T21:00:00' };
+const existingComments = [
+  {
+    id: 1,
+    text: 'Nice music!',
+    author: 'bob',
+    createdAt: '2026-11-28T20:05:00',
+    replies: [],
+    likeCount: 0,
+    likedByMe: false,
+  },
+];
+const newComment = {
+  id: 2,
+  text: 'I agree',
+  author: 'anna',
+  createdAt: '2026-11-28T21:00:00',
+  replies: [],
+  likeCount: 0,
+  likedByMe: false,
+};
+const newReply = {
+  id: 3,
+  text: 'Me too',
+  author: 'anna',
+  createdAt: '2026-11-28T21:30:00',
+  replies: [],
+  likeCount: 0,
+  likedByMe: false,
+};
 
 // The section is shown on the page of video 7; /login is a fake login page to check the link
 function renderCommentsSection(store = setupStore()) {
@@ -42,6 +70,7 @@ describe('CommentsSection', () => {
   beforeEach(() => {
     mockedGet.mockReset();
     mockedPost.mockReset();
+    mockedDelete.mockReset();
   });
 
   // ----- The list of comments -----
@@ -161,5 +190,159 @@ describe('CommentsSection', () => {
 
     expect(await screen.findByText('Could not send the comment.')).toBeInTheDocument();
     expect(screen.getByLabelText('Write a comment')).toHaveValue('I agree');
+  });
+
+  // ----- Replies (PG-43) -----
+
+  it('does not show "Reply" buttons to a visitor', async () => {
+    mockedGet.mockResolvedValue({ data: existingComments });
+
+    renderCommentsSection();
+    await screen.findByText('Nice music!');
+
+    expect(screen.queryByRole('button', { name: 'Reply' })).not.toBeInTheDocument();
+  });
+
+  it('shows a "Reply" button on each comment to a logged user', async () => {
+    const annaStore = await createStoreWithAnnaLoggedIn();
+    mockedGet.mockResolvedValue({ data: existingComments });
+
+    renderCommentsSection(annaStore);
+
+    expect(await screen.findByRole('button', { name: 'Reply' })).toBeInTheDocument();
+  });
+
+  it('opens a reply box for the chosen comment', async () => {
+    const annaStore = await createStoreWithAnnaLoggedIn();
+    mockedGet.mockResolvedValue({ data: existingComments });
+    renderCommentsSection(annaStore);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Reply' }));
+
+    expect(screen.getByText('Replying to bob')).toBeInTheDocument();
+    expect(screen.getByLabelText('Write a reply')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Send reply' })).toBeInTheDocument();
+  });
+
+  it('sends the reply with the session and shows it under the comment at once', async () => {
+    const annaStore = await createStoreWithAnnaLoggedIn();
+    mockedGet.mockResolvedValue({ data: existingComments });
+    mockedPost.mockResolvedValue({ data: newReply });
+    renderCommentsSection(annaStore);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Reply' }));
+    await userEvent.type(screen.getByLabelText('Write a reply'), 'Me too');
+    await userEvent.click(screen.getByRole('button', { name: 'Send reply' }));
+
+    expect(mockedPost).toHaveBeenLastCalledWith(
+      'other/comments/1/replies',
+      { text: 'Me too' },
+      { withCredentials: true }
+    );
+    const replies = await screen.findByRole('list', { name: 'Replies to bob' });
+    expect(within(replies).getByText('Me too')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Write a reply')).not.toBeInTheDocument();
+  });
+
+  it('closes the reply box without sending when Cancel is clicked', async () => {
+    const annaStore = await createStoreWithAnnaLoggedIn();
+    mockedGet.mockResolvedValue({ data: existingComments });
+    renderCommentsSection(annaStore);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Reply' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.queryByLabelText('Write a reply')).not.toBeInTheDocument();
+    // Only the login call: no reply was sent
+    expect(mockedPost).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not send an empty reply', async () => {
+    const annaStore = await createStoreWithAnnaLoggedIn();
+    mockedGet.mockResolvedValue({ data: existingComments });
+    renderCommentsSection(annaStore);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Reply' }));
+    await userEvent.type(screen.getByLabelText('Write a reply'), '   ');
+    await userEvent.click(screen.getByRole('button', { name: 'Send reply' }));
+
+    expect(screen.getByText('Write something before sending.')).toBeInTheDocument();
+    expect(mockedPost).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows an error and keeps the reply box when the reply cannot be sent', async () => {
+    const annaStore = await createStoreWithAnnaLoggedIn();
+    mockedGet.mockResolvedValue({ data: existingComments });
+    mockedPost.mockRejectedValue({ response: { status: 400 } });
+    renderCommentsSection(annaStore);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Reply' }));
+    await userEvent.type(screen.getByLabelText('Write a reply'), 'Me too');
+    await userEvent.click(screen.getByRole('button', { name: 'Send reply' }));
+
+    expect(await screen.findByText('Could not send the reply.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Write a reply')).toHaveValue('Me too');
+  });
+
+  // ----- Likes (PG-44) -----
+
+  const likedReply = {
+    id: 4,
+    text: 'Great',
+    author: 'carl',
+    createdAt: '2026-11-28T21:10:00',
+    replies: [],
+    likeCount: 1,
+    likedByMe: true,
+  };
+  const commentWithReply = { ...existingComments[0], likeCount: 2, likedByMe: false, replies: [likedReply] };
+
+  it('shows the likes but no "Like" buttons to a visitor', async () => {
+    mockedGet.mockResolvedValue({ data: [commentWithReply] });
+
+    renderCommentsSection();
+
+    expect(await screen.findByText('2 likes')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Like' })).not.toBeInTheDocument();
+  });
+
+  it('likes a comment with the session and shows the new number at once', async () => {
+    const annaStore = await createStoreWithAnnaLoggedIn();
+    mockedGet.mockResolvedValue({ data: [commentWithReply] });
+    mockedPost.mockResolvedValue({ data: { likeCount: 3, likedByMe: true } });
+    renderCommentsSection(annaStore);
+
+    await userEvent.click((await screen.findAllByRole('button', { name: 'Like' }))[0]);
+
+    expect(mockedPost).toHaveBeenLastCalledWith('other/comments/1/like', null, { withCredentials: true });
+    expect(await screen.findByText('3 likes')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Like' })[0]).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('removes my like when I click again on a liked reply', async () => {
+    const annaStore = await createStoreWithAnnaLoggedIn();
+    mockedGet.mockResolvedValue({ data: [commentWithReply] });
+    mockedDelete.mockResolvedValue({ data: { likeCount: 0, likedByMe: false } });
+    renderCommentsSection(annaStore);
+
+    // The second "Like" button is the one of the reply, which I already like
+    await userEvent.click((await screen.findAllByRole('button', { name: 'Like' }))[1]);
+
+    expect(mockedDelete).toHaveBeenCalledWith('other/comments/4/like', { withCredentials: true });
+    const replies = screen.getByRole('list', { name: 'Replies to bob' });
+    expect(await within(replies).findByText('0 likes')).toBeInTheDocument();
+    expect(within(replies).getByRole('button', { name: 'Like' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('shows an error when the like cannot be saved', async () => {
+    const annaStore = await createStoreWithAnnaLoggedIn();
+    mockedGet.mockResolvedValue({ data: [commentWithReply] });
+    mockedPost.mockRejectedValue({ response: { status: 500 } });
+    renderCommentsSection(annaStore);
+
+    await userEvent.click((await screen.findAllByRole('button', { name: 'Like' }))[0]);
+
+    expect(await screen.findByText('Could not save the like.')).toBeInTheDocument();
+    expect(screen.getByText('2 likes')).toBeInTheDocument();
   });
 });
