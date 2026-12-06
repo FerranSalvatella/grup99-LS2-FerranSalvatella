@@ -145,3 +145,26 @@ jobs:
         if: failure()
         run: cat backend.log
 
+
+  # PG-47: the whole app (database + backend with the built frontend) started with docker compose,
+  # as the teacher will run it, with the videos of ./store
+  docker:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build and start the app with docker compose
+        run: docker compose up -d --build
+
+      - name: Check that the app works
+        run: bash scripts/check-docker-compose.sh
+
+      - name: Show the logs of the app
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop the app
+        if: always()
+        run: docker compose down
