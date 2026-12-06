@@ -1,0 +1,12 @@
+# PG-47: files that are not sent to "docker build" (smaller and faster builds).
+# The image is built from the code; the videos are mounted from ./store when it runs.
+.git/
+.idea/
+.vscode/
+store/
+**/node_modules/
+**/dist/
+**/coverage/
+backend/target/
+frontend/playwright-report/
+frontend/test-results/

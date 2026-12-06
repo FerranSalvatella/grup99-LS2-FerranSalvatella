@@ -17,21 +17,20 @@ the MVP spec see [REQUIREMENT.md](./REQUIREMENT.md).
 ## Quick start with Docker only (recommended)
 
 If installing the toolchain below gives you trouble, you only need [Docker Desktop](https://www.docker.com/products/docker-desktop/)
-(plus VS Code with the *Dev Containers* extension for option B). By default both options use the gitignored `store/`
-folder at the repo root as the video store. Set `ENV_PROTUBE_STORE_DIR` on the host to use a different folder.
+(plus VS Code with the *Dev Containers* extension for option B). By default both options use the `store/` folder at the
+repo root as the video store (gitignored: fill it with videoGrabber). Set `ENV_PROTUBE_STORE_DIR` on the host to use a different folder.
 
 ```bash
-docker compose run --rm videograbber   # once: fills store/ with sample videos
+docker compose run --rm videograbber   # once: fills store/ with sample videos (needs internet)
 ```
 
-**A. Run only the backend in Docker** (you keep editing in your IDE):
+**A. Run the whole app in Docker** (as the teacher will run it, see `DELIVERY.md`):
 
 ```bash
-docker compose up backend         # http://localhost:8080 (dev profile, PostgreSQL from `db`); first run downloads dependencies
-docker compose restart backend    # after changing Java code
+docker compose up --build         # http://localhost:8080 (prod profile: backend + built frontend, PostgreSQL from `db`)
 ```
 
-The frontend still runs on the host (`cd frontend && npm install && npm run dev`).
+After changing code, run the same command again: `--build` builds the image with the new code.
 
 **B. Develop inside a dev container** (Corretto 21 + Node 22 preinstalled): open the repo in VS Code and run
 *Dev Containers: Reopen in Container* (IntelliJ: open `.devcontainer/devcontainer.json` and use the gutter icon; also works

@@ -24,19 +24,49 @@
 | **EVERYTHING** has to be well tested and have more than 50% of coverage                |  ❌   |          |
 
 #### Env variables configuration
-* ENV_PROTUBE_DB_USER
-* ENV_PROTUBE_DB_PASS
-* ENV_PROTUBE_STORE_DIR
 
-* ENV_PROTUBE_GOOGLE_CLIENT_ID (Optional, only if you use OAUTH from google)
-* ENV_PROTUBE_GOOGLE_CLIENT_SECRET (Optional, only if you use OAUTH from google)
+None is needed: `docker compose up` works with the default values below. Set them on the host (or in a `.env` file
+next to `compose.yaml`) only to change them.
 
-In case we need some other different ENV Variables to run the project, please document it here.
+| Variable                           | Default   | What it is                                                                 |
+|------------------------------------|-----------|----------------------------------------------------------------------------|
+| `ENV_PROTUBE_DB`                   | `protube` | Name of the PostgreSQL database                                            |
+| `ENV_PROTUBE_DB_USER`              | `protube` | User of the database                                                       |
+| `ENV_PROTUBE_DB_PASS`              | `protube` | Password of the database                                                   |
+| `ENV_PROTUBE_STORE_DIR`            | `./store` | Folder of the host with the videos (`.mp4`, `.webp`, `.json`), seen by the app as `/store` |
+| `ENV_PROTUBE_GOOGLE_CLIENT_ID`     | empty     | Optional, only for OAuth with Google (not used: the app has its own login)  |
+| `ENV_PROTUBE_GOOGLE_CLIENT_SECRET` | empty     | Optional, only for OAuth with Google (not used: the app has its own login)  |
+| `ENV_PROTUBE_GROUP_ID`             | `10`      | Only for the `videograbber` tool: which list of videos it downloads        |
+
+Inside the app container, `compose.yaml` also sets `ENV_PROTUBE_STORE_DIR=/store/` (where the videos are mounted),
+`ENV_PROTUBE_DB_HOST=db` (the database container) and `PRO_TUBE_LOAD_INITIAL_DATA=true` (load the videos of the store
+the first time). They must not be changed.
 
 #### How to run the project
+
+Only [Docker](https://docs.docker.com/get-docker/) is needed (no Java, Maven or Node on the machine).
+
 ```shell
-docker-compose 
+git clone https://github.com/FerranSalvatella/grup99-LS2-FerranSalvatella.git
+cd grup99-LS2-FerranSalvatella
+docker compose run --rm videograbber
+docker compose up --build
 ```
+
+1. `docker compose run --rm videograbber` downloads the sample videos into `./store` (needs internet; the videos are
+   not in Git).
+2. `docker compose up --build` starts the database and the app. The first time it takes some minutes (it downloads
+   the dependencies and builds the backend and the frontend).
+
+Then open <http://localhost:8080>: the videos of `./store` are on the home page.
+
+* Stop it: `Ctrl+C` (or `docker compose down` from another terminal).
+* The data is kept after a restart: the database is in the Docker volume `postgres_data` and the videos (also the
+  uploaded ones) are in `./store`.
+* Start again from zero (deletes the database, not the videos): `docker compose down -v`.
+* Check that everything works (used by the CI): `bash scripts/check-docker-compose.sh` while the app is running.
+* The videos are loaded only when the database has none. To load a new download of videoGrabber (it **replaces** the
+  videos of `./store`): `docker compose down -v` and then `docker compose up --build`.
 
 ### Improvements
 
