@@ -86,12 +86,21 @@ jobs:
           --health-retries 10
 
     env:
-      # The 2 sample videos of the backend tests are loaded at start (dev profile)
-      ENV_PROTUBE_STORE_DIR: ${{ github.workspace }}/backend/src/test/resources/store/
+      # The 2 sample videos of the backend tests are loaded at start (dev profile).
+      # PG-48: they are copied to their own folder with a real video file, so a video can be played
+      # and the uploaded videos do not go into the test resources.
+      ENV_PROTUBE_STORE_DIR: ${{ github.workspace }}/e2e-store/
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+
+      - name: Make the store of the E2E tests
+        run: |
+          mkdir -p e2e-store
+          cp backend/src/test/resources/store/0.json backend/src/test/resources/store/1.json e2e-store/
+          cp frontend/e2e/fixtures/sample.mp4 e2e-store/0.mp4
+          cp frontend/e2e/fixtures/sample.mp4 e2e-store/1.mp4
 
       - name: Set up Java for backend
         uses: actions/setup-java@v5
