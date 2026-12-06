@@ -49,10 +49,15 @@ Only [Docker](https://docs.docker.com/get-docker/) is needed (no Java, Maven or 
 ```shell
 git clone https://github.com/FerranSalvatella/grup99-LS2-FerranSalvatella.git
 cd grup99-LS2-FerranSalvatella
+docker compose run --rm videograbber
 docker compose up --build
 ```
 
-The first time it takes some minutes (it downloads the dependencies and builds the backend and the frontend).
+1. `docker compose run --rm videograbber` downloads the sample videos into `./store` (needs internet; the videos are
+   not in Git).
+2. `docker compose up --build` starts the database and the app. The first time it takes some minutes (it downloads
+   the dependencies and builds the backend and the frontend).
+
 Then open <http://localhost:8080>: the videos of `./store` are on the home page.
 
 * Stop it: `Ctrl+C` (or `docker compose down` from another terminal).
@@ -60,8 +65,8 @@ Then open <http://localhost:8080>: the videos of `./store` are on the home page.
   uploaded ones) are in `./store`.
 * Start again from zero (deletes the database, not the videos): `docker compose down -v`.
 * Check that everything works (used by the CI): `bash scripts/check-docker-compose.sh` while the app is running.
-* Download other sample videos (optional, needs internet, **replaces** the videos of `./store`):
-  `docker compose run --rm videograbber`, then `docker compose down -v` and `docker compose up --build`.
+* The videos are loaded only when the database has none. To load a new download of videoGrabber (it **replaces** the
+  videos of `./store`): `docker compose down -v` and then `docker compose up --build`.
 
 ### Improvements
 

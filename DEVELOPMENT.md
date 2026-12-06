@@ -18,10 +18,10 @@ the MVP spec see [REQUIREMENT.md](./REQUIREMENT.md).
 
 If installing the toolchain below gives you trouble, you only need [Docker Desktop](https://www.docker.com/products/docker-desktop/)
 (plus VS Code with the *Dev Containers* extension for option B). By default both options use the `store/` folder at the
-repo root as the video store (it is in Git since PG-47). Set `ENV_PROTUBE_STORE_DIR` on the host to use a different folder.
+repo root as the video store (gitignored: fill it with videoGrabber). Set `ENV_PROTUBE_STORE_DIR` on the host to use a different folder.
 
 ```bash
-docker compose run --rm videograbber   # optional: replaces store/ with new sample videos (needs internet)
+docker compose run --rm videograbber   # once: fills store/ with sample videos (needs internet)
 ```
 
 **A. Run the whole app in Docker** (as the teacher will run it, see `DELIVERY.md`):
