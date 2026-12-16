@@ -21,9 +21,18 @@ function SearchBar() {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <input type="search" aria-label="Search videos" value={text} onChange={(event) => setText(event.target.value)} />
-      <button type="submit">Search</button>
+    <form onSubmit={handleSubmit} className="app-search">
+      <input
+        type="search"
+        aria-label="Search videos"
+        placeholder="Search"
+        className="app-search-input"
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+      />
+      <button type="submit" className="app-search-button">
+        Search
+      </button>
     </form>
   );
 }
