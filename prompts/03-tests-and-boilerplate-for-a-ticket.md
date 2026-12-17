@@ -36,4 +36,4 @@ Follow CLAUDE.md, docs/ARCHITECTURE.md and the protube-coding-style skill.
   marked too (AI-assisted: yes and its prompt).
 * First used in PG-20 (load the videoGrabber videos and list them).
 * Changed after PG-23: the guide is a .txt outside Git (it used to be committed as docs/ai-usage/PG-xx-human-part.md);
-  only the justification goes to Git, in docs/AI_USAGE.md. The full workflow is in the ticket-workflow skill.
+  only the justification goes to Git, in docs/AI_USAGE.md.
