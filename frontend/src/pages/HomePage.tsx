@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
+import Reveal from '../components/Reveal';
 import VideoCard from '../components/VideoCard';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { fetchVideos, PAGE_SIZE } from '../store/videosSlice';
@@ -25,9 +26,11 @@ function HomePage() {
   } else {
     content = (
       <div className="row g-4">
-        {videos.map((video) => (
+        {videos.map((video, index) => (
           <div className="col-6 col-md-4 col-lg-3" key={video.id}>
-            <VideoCard video={video} />
+            <Reveal order={index}>
+              <VideoCard video={video} />
+            </Reveal>
           </div>
         ))}
       </div>
@@ -36,7 +39,10 @@ function HomePage() {
 
   return (
     <main className="container py-4">
-      <h1>Latest videos</h1>
+      <header className="hero">
+        <h1 className="hero-title">Latest videos</h1>
+        <p className="hero-subtitle">Watch, share and comment on the videos of the Tecnocampus community.</p>
+      </header>
       {content}
       {status === 'success' && (
         <div className="d-flex gap-2 mt-4">

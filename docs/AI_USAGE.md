@@ -4,7 +4,7 @@ Where AI (Claude) was used in ProTube, with which prompt, and where the work was
 This is the record asked for in the course ("justify where you used AI and where you didn't") and in the
 "Usage of AI" section of the README. AI commits are also marked in Git with `AI-assisted: yes`.
 
-How tickets are split between AI and team member: `ticket-workflow` skill and
+How tickets are split between AI and team member:
 [`prompts/03-tests-and-boilerplate-for-a-ticket.md`](../prompts/03-tests-and-boilerplate-for-a-ticket.md).
 
 ## Setup and process
