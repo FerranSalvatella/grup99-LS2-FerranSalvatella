@@ -1,0 +1,341 @@
+/*
+  ProTube visual theme, inspired by the Apple website: system font, light grey background,
+  white rounded cards, pill buttons and a translucent menu bar.
+  It is loaded after Bootstrap (see main.tsx), so these rules change the look of the Bootstrap classes
+  that the pages already use (btn, form-control, card, table...) without changing the components.
+*/
+
+/* ---------- Colours and font (used by the whole app) ---------- */
+:root {
+  --protube-background: #f5f5f7;
+  --protube-surface: #ffffff;
+  --protube-text: #1d1d1f;
+  --protube-text-secondary: #6e6e73;
+  --protube-border: #d2d2d7;
+  --protube-accent: #0071e3;
+  --protube-accent-hover: #0077ed;
+  --protube-link: #0066cc;
+  --protube-danger: #e30000;
+  --protube-font:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+
+  /* Bootstrap reads these variables, so its components take our colours and font */
+  --bs-body-font-family: var(--protube-font);
+  --bs-body-bg: var(--protube-background);
+  --bs-body-color: var(--protube-text);
+  --bs-secondary-color: var(--protube-text-secondary);
+  --bs-border-color: var(--protube-border);
+  --bs-link-color: var(--protube-link);
+  --bs-link-color-rgb: 0, 102, 204;
+  --bs-link-hover-color: var(--protube-link);
+  --bs-link-hover-color-rgb: 0, 102, 204;
+  --bs-danger-rgb: 227, 0, 0;
+}
+
+body {
+  font-family: var(--protube-font);
+  background-color: var(--protube-background);
+  color: var(--protube-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Titles and text ---------- */
+h1,
+h2,
+h3,
+.h6 {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--protube-text);
+}
+
+h1 {
+  font-size: 2.5rem;
+  margin-bottom: 1.5rem;
+}
+
+a {
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+.text-muted {
+  color: var(--protube-text-secondary) !important;
+}
+
+.text-danger {
+  color: var(--protube-danger) !important;
+}
+
+/* ---------- Page content ---------- */
+main.container {
+  padding-top: 3rem;
+  padding-bottom: 4rem;
+}
+
+main.container > form {
+  max-width: 640px;
+  padding: 2rem;
+  background-color: var(--protube-surface);
+  border-radius: 18px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+  margin-bottom: 1.5rem;
+}
+
+/* ---------- Menu bar (NavBar.tsx) ---------- */
+.app-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background-color: rgba(255, 255, 255, 0.72);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.app-navbar-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0.5rem 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.app-navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--protube-text);
+}
+
+.app-navbar-logo {
+  width: 32px;
+  height: 32px;
+}
+
+.app-navbar-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+  margin-left: auto;
+}
+
+.app-navbar-link {
+  font-size: 0.9rem;
+  color: var(--protube-text);
+  opacity: 0.8;
+}
+
+.app-navbar-link:hover {
+  opacity: 1;
+  text-decoration: none;
+}
+
+.app-navbar-button {
+  border: none;
+  background: none;
+  padding: 0;
+  font-size: 0.9rem;
+  color: var(--protube-link);
+}
+
+.app-navbar-button:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Search box (SearchBar.tsx) ---------- */
+.app-search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.app-search-input {
+  width: 220px;
+  padding: 0.4rem 1rem;
+  font-size: 0.9rem;
+  border: 1px solid var(--protube-border);
+  border-radius: 980px;
+  background-color: rgba(0, 0, 0, 0.04);
+  outline: none;
+}
+
+.app-search-input:focus {
+  background-color: var(--protube-surface);
+  border-color: var(--protube-accent);
+  box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.2);
+}
+
+.app-search-button {
+  padding: 0.4rem 1rem;
+  font-size: 0.9rem;
+  border: none;
+  border-radius: 980px;
+  background-color: var(--protube-accent);
+  color: #ffffff;
+}
+
+.app-search-button:hover {
+  background-color: var(--protube-accent-hover);
+}
+
+/* ---------- Buttons (Bootstrap .btn) ---------- */
+.btn {
+  border-radius: 980px;
+  padding: 0.55rem 1.4rem;
+  font-weight: 400;
+}
+
+.btn-sm {
+  padding: 0.25rem 0.9rem;
+  font-size: 0.85rem;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--protube-accent);
+  --bs-btn-border-color: var(--protube-accent);
+  --bs-btn-hover-bg: var(--protube-accent-hover);
+  --bs-btn-hover-border-color: var(--protube-accent-hover);
+  --bs-btn-active-bg: var(--protube-accent);
+  --bs-btn-active-border-color: var(--protube-accent);
+  --bs-btn-disabled-bg: var(--protube-accent);
+  --bs-btn-disabled-border-color: var(--protube-accent);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--protube-accent);
+  --bs-btn-border-color: var(--protube-accent);
+  --bs-btn-hover-bg: var(--protube-accent);
+  --bs-btn-hover-border-color: var(--protube-accent);
+  --bs-btn-active-bg: var(--protube-accent);
+  --bs-btn-active-border-color: var(--protube-accent);
+  --bs-btn-disabled-color: var(--protube-text-secondary);
+  --bs-btn-disabled-border-color: var(--protube-border);
+}
+
+.btn-secondary {
+  --bs-btn-color: var(--protube-text);
+  --bs-btn-bg: #e8e8ed;
+  --bs-btn-border-color: #e8e8ed;
+  --bs-btn-hover-color: var(--protube-text);
+  --bs-btn-hover-bg: #dcdce1;
+  --bs-btn-hover-border-color: #dcdce1;
+  --bs-btn-active-color: var(--protube-text);
+  --bs-btn-active-bg: #dcdce1;
+  --bs-btn-active-border-color: #dcdce1;
+}
+
+.btn-link {
+  --bs-btn-color: var(--protube-link);
+  --bs-btn-hover-color: var(--protube-link);
+  border-radius: 0;
+}
+
+/* ---------- Form fields (FormField.tsx, FileField.tsx) ---------- */
+.form-label {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--protube-text);
+}
+
+.form-control {
+  background-color: var(--protube-surface);
+  border-radius: 12px;
+  border-color: var(--protube-border);
+  padding: 0.7rem 1rem;
+}
+
+.form-control:focus {
+  border-color: var(--protube-accent);
+  box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.2);
+}
+
+/* ---------- Video cards (VideoCard.tsx) ---------- */
+.card {
+  border: none;
+  border-radius: 18px;
+  overflow: hidden;
+  background-color: var(--protube-surface);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.card:hover {
+  transform: scale(1.02);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+  text-decoration: none;
+}
+
+.card-img-top {
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.card-title {
+  color: var(--protube-text);
+  margin-bottom: 0.25rem;
+}
+
+/* ---------- Video player (VideoPlayer.tsx) ---------- */
+video {
+  border-radius: 18px;
+  background-color: #000000;
+}
+
+/* ---------- Analytics table (AnalyticsTable.tsx) ---------- */
+.table {
+  background-color: var(--protube-surface);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+
+.table th,
+.table td {
+  padding: 0.9rem 1.2rem;
+}
+
+/* ---------- Small screens (mobile) ---------- */
+@media (max-width: 768px) {
+  h1 {
+    font-size: 1.8rem;
+  }
+
+  main.container {
+    padding-top: 1.5rem;
+  }
+
+  main.container > form {
+    padding: 1.25rem;
+  }
+
+  .app-search-input {
+    width: 150px;
+  }
+
+  .app-navbar-links {
+    margin-left: 0;
+  }
+}
+
+/* People who ask the system for less motion do not get the card zoom */
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+
+  .card:hover {
+    transform: none;
+  }
+}
