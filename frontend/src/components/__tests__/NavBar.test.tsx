@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axios from 'axios';
 import { Provider } from 'react-redux';
@@ -117,5 +117,17 @@ describe('NavBar', () => {
     expect(mockedPost).toHaveBeenLastCalledWith('other/auth/logout', null, { withCredentials: true });
     expect(await screen.findByRole('link', { name: 'Log in' })).toBeInTheDocument();
     expect(screen.queryByText('anna')).not.toBeInTheDocument();
+  });
+
+  it('becomes compact when the page is scrolled down and normal again at the top', () => {
+    renderNavBar();
+
+    window.scrollY = 200;
+    fireEvent.scroll(window);
+    expect(screen.getByRole('navigation')).toHaveClass('is-scrolled');
+
+    window.scrollY = 0;
+    fireEvent.scroll(window);
+    expect(screen.getByRole('navigation')).not.toHaveClass('is-scrolled');
   });
 });

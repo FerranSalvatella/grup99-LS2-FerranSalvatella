@@ -1,6 +1,6 @@
 import './App.css';
 import { useEffect } from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { Route, Routes, useLocation } from 'react-router-dom';
 import NavBar from './components/NavBar';
 import EditVideoPage from './pages/EditVideoPage';
 import AnalyticsPage from './pages/AnalyticsPage';
@@ -18,6 +18,7 @@ import { useAppDispatch } from './store/hooks';
 
 function App() {
   const dispatch = useAppDispatch();
+  const location = useLocation();
 
   useEffect(() => {
     void dispatch(fetchCurrentUser());
@@ -26,39 +27,42 @@ function App() {
   return (
     <div>
       <NavBar />
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/videos/:id" element={<VideoPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-        <Route path="/users/:username" element={<ProfilePage />} />
-        <Route
-          path="/upload"
-          element={
-            <RequireAuth>
-              <UploadPage />
-            </RequireAuth>
-          }
-        />
-        <Route
-          path="/videos/:id/edit"
-          element={
-            <RequireAuth>
-              <EditVideoPage />
-            </RequireAuth>
-          }
-        />
-        <Route
-          path="/analytics"
-          element={
-            <RequireAuth>
-              <AnalyticsPage />
-            </RequireAuth>
-          }
-        />
-        <Route path="/search" element={<SearchPage />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
+      {/* The key changes with the url, so each new page plays the short fade-in of .page-transition */}
+      <div key={location.pathname} className="page-transition">
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/videos/:id" element={<VideoPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/users/:username" element={<ProfilePage />} />
+          <Route
+            path="/upload"
+            element={
+              <RequireAuth>
+                <UploadPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/videos/:id/edit"
+            element={
+              <RequireAuth>
+                <EditVideoPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/analytics"
+            element={
+              <RequireAuth>
+                <AnalyticsPage />
+              </RequireAuth>
+            }
+          />
+          <Route path="/search" element={<SearchPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </div>
     </div>
   );
 }
