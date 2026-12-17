@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { logOut } from '../store/authSlice';
@@ -6,13 +7,26 @@ import SearchBar from './SearchBar';
 function NavBar() {
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  // When the page is scrolled down, the menu bar becomes more compact (see .app-navbar.is-scrolled)
+  useEffect(() => {
+    function handleWindowScroll() {
+      setIsScrolled(window.scrollY > 10);
+    }
+
+    window.addEventListener('scroll', handleWindowScroll);
+    return () => {
+      window.removeEventListener('scroll', handleWindowScroll);
+    };
+  }, []);
 
   function handleLogOutClick() {
     dispatch(logOut());
   }
 
   return (
-    <nav aria-label="Main navigation" className="app-navbar">
+    <nav aria-label="Main navigation" className={isScrolled ? 'app-navbar is-scrolled' : 'app-navbar'}>
       <div className="app-navbar-content">
         <span className="app-navbar-brand">
           {/* The logo is decoration: the name "ProTube" next to it already says what it is */}
